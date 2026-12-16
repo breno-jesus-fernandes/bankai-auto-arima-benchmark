@@ -1,0 +1,10 @@
+.git
+.venv
+.pytest_cache
+__pycache__
+data
+results
+reports
+verification
+*.pyc
+.DS_Store

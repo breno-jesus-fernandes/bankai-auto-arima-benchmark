@@ -1,0 +1,21 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.1"
+      - run: sudo apt-get update && sudo apt-get install -y libgomp1
+      - run: uv sync --locked
+      - run: uv run pytest -q
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --platform linux/amd64 --build-arg VCS_REF="$GITHUB_SHA" -t bankai-arima-benchmark:ci .
+      - run: docker run --rm --platform linux/amd64 bankai-arima-benchmark:ci --datasets m3_monthly --max-series 5 --threads 2 --repeats 1 --no-strict-topology --output-dir /tmp/ci-smoke

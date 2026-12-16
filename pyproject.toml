@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bankai-auto-arima-benchmark"
+version = "0.1.0"
+description = "Reproducible, process-isolated benchmark suite comparing bankai-auto-arima against Nixtla statsforecast"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "bankai-auto-arima==0.2.0a2",
+    "boto3[crt]>=1.35",
+    "datasetsforecast>=1.1,<2",
+    "numpy>=2.0,<3",
+    "pandas>=2.2,<3",
+    "psutil>=6",
+    "statsforecast>=2.0,<3",
+]
+
+[project.scripts]
+bankai-arima-bench = "bankai_arima_benchmark.runner:main"
+bankai-arima-report = "bankai_arima_benchmark.reporting:main"
+bankai-arima-aws = "bankai_arima_benchmark.aws_ecs:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bankai_arima_benchmark"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
