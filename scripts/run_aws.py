@@ -1,4 +1,4 @@
-"""Provision, arm auto-shutdown, run ECS benchmark on AMD EC2, and scale back to zero."""
+"""Provision, reserve BRL 50 budget, arm auto-shutdown, run ECS benchmark, and scale back to zero."""
 from __future__ import annotations
 
 import argparse
@@ -12,7 +12,7 @@ from botocore import exceptions as botocore_errors
 from botocore.exceptions import ClientError
 
 from bankai_arima_benchmark.aws_ecs import infrastructure, task_definition
-from bankai_arima_benchmark.budget import arm_shutdown, estimate_cost_usd, stop_fleet
+from bankai_arima_benchmark.budget import arm_shutdown, estimate_cost_usd, reserve_budget, stop_fleet
 from bankai_arima_benchmark.config import DEFAULT_INSTANCE, INSTANCES, METHODS, PROFILES, atomic_json
 
 CREDENTIAL_CODES = {
@@ -40,13 +40,14 @@ def _credentials_expired(error: Exception) -> bool:
 class ResilientAws:
     """Rebuilds boto3 clients if local credentials expire while polling (AWS shutdown protects cost)."""
 
-    def __init__(self, region: str, wait_seconds: int = 60) -> None:
+    def __init__(self, region: str, profile: str | None = None, wait_seconds: int = 60) -> None:
         self.region = region
+        self.profile = profile
         self.wait_seconds = wait_seconds
         self.renew()
 
     def renew(self) -> None:
-        self.session = boto3.Session(region_name=self.region)
+        self.session = boto3.Session(profile_name=self.profile, region_name=self.region)
         self.clients: dict[str, object] = {}
 
     def client(self, name: str):
@@ -75,21 +76,25 @@ class ResilientAws:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Run bankai-auto-arima benchmark on AWS ECS/EC2.")
+    parser.add_argument("--profile", default=None, help="AWS CLI profile name (e.g., bankai).")
     parser.add_argument("--image", required=True, help="Pinned ECR image URI: repo@sha256:<digest>")
-    parser.add_argument("--bucket", required=True, help="S3 bucket for JSON/CSV artifacts.")
+    parser.add_argument("--bucket", required=True, help="S3 bucket for JSON/CSV artifacts and budget ledger.")
     parser.add_argument("--region", default="us-east-1")
     parser.add_argument("--subnets", nargs="+", required=True)
     parser.add_argument("--security-groups", nargs="+", required=True)
     parser.add_argument("--instance", default=DEFAULT_INSTANCE, choices=sorted(INSTANCES))
     parser.add_argument("--experiment", default="bankai-arima-v1")
     parser.add_argument("--stack", required=True, help="CloudFormation stack name.")
-    parser.add_argument("--datasets", nargs="+", default=["m3_monthly", "m4_monthly_15k"], choices=sorted(PROFILES))
+    parser.add_argument("--datasets", nargs="+", default=["m3_monthly", "m4_monthly_500"], choices=sorted(PROFILES))
     parser.add_argument("--methods", nargs="+", default=list(METHODS), choices=list(METHODS))
     parser.add_argument("--threads", nargs="+", type=int, default=None, help="Defaults to instance physical cores.")
-    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--max-series", type=int, default=None)
-    parser.add_argument("--hours", type=int, default=2, help="Max runtime before AWS auto-shutdown.")
+    parser.add_argument("--hours", type=int, default=1, help="Max runtime before AWS auto-shutdown.")
     parser.add_argument("--save-series-metrics", action="store_true")
+    parser.add_argument("--profile-stages", action="store_true")
+    parser.add_argument("--fail-fast", action="store_true")
+    parser.add_argument("--max-smape-delta", type=float, default=1.0)
     parser.add_argument("--state", default="deployment/last-run.json")
     args = parser.parse_args(argv)
 
@@ -97,10 +102,20 @@ def main(argv: list[str] | None = None) -> None:
     est_usd = estimate_cost_usd(args.instance, args.hours)
     print(f"Launching {args.instance} for up to {args.hours}h (estimated max on-demand cost: ~${est_usd:.2f} USD)")
 
-    aws = ResilientAws(args.region)
+    aws = ResilientAws(args.region, profile=args.profile)
+    s3 = aws.client("s3")
     cf = aws.client("cloudformation")
     ecs = aws.client("ecs")
     asg = aws.client("autoscaling")
+
+    # Atomically reserve BRL budget BEFORE creating any paid capacity
+    budget_info = reserve_budget(s3, args.bucket, args.stack, args.instance, args.hours)
+    print(
+        f"Budget reserved: R${budget_info['reserved_brl']} "
+        f"(allocated R${budget_info['allocated_brl']} / usable R${float(budget_info['total_brl']) - 10:.2f}, "
+        f"remaining R${budget_info['remaining_usable_brl']})",
+        flush=True,
+    )
 
     template = infrastructure(
         experiment=args.experiment,
@@ -114,7 +129,6 @@ def main(argv: list[str] | None = None) -> None:
     cf.get_waiter("stack_create_complete").wait(StackName=args.stack, WaiterConfig={"Delay": 10, "MaxAttempts": 60})
     outputs = {item["OutputKey"]: item["OutputValue"] for item in cf.describe_stacks(StackName=args.stack)["Stacks"][0]["Outputs"]}
 
-    # Arm AWS-side auto-shutdown BEFORE requesting any EC2 instance
     deadline = arm_shutdown(asg, outputs["Fleet"], duration_seconds=args.hours * 3600)
     print(f"Auto-shutdown armed on {outputs['Fleet']} for {deadline.isoformat()}", flush=True)
 
@@ -140,6 +154,10 @@ def main(argv: list[str] | None = None) -> None:
         command.extend(["--max-series", str(args.max_series)])
     if args.save_series_metrics:
         command.append("--save-series-metrics")
+    if args.profile_stages:
+        command.append("--profile-stages")
+    if args.fail_fast:
+        command.extend(["--fail-fast", "--max-smape-delta", str(args.max_smape_delta)])
 
     td = task_definition(
         experiment=args.experiment,
@@ -157,6 +175,7 @@ def main(argv: list[str] | None = None) -> None:
         "instance": args.instance,
         "image": args.image,
         "bucket": args.bucket,
+        "budget": budget_info,
         "shutdown_deadline": deadline.isoformat(),
         "outputs": outputs,
         "task_definition": td_arn,
@@ -202,16 +221,16 @@ def main(argv: list[str] | None = None) -> None:
                 reason = task.get("stoppedReason")
                 print(f"Task finished with exitCode={code} ({reason})", flush=True)
                 break
-            time.sleep(30)
+            time.sleep(20)
     finally:
         print(f"Scaling {outputs['Fleet']} back to 0 ...", flush=True)
         aws.retry(lambda a: stop_fleet(a.client("autoscaling"), outputs["Fleet"]), deadline)
         print(
             f"\nDone. Download results with:\n"
-            f"  aws s3 sync s3://{args.bucket}/{args.experiment}/ results/{args.experiment}/\n"
+            f"  aws s3 sync s3://{args.bucket}/{args.experiment}/ results/{args.experiment}/ --profile {args.profile or 'default'}\n"
             f"  uv run bankai-arima-report results/{args.experiment}/ --output reports/{args.experiment}/\n"
             f"Delete stack once host terminates:\n"
-            f"  aws cloudformation delete-stack --stack-name {args.stack}\n",
+            f"  aws cloudformation delete-stack --stack-name {args.stack} --profile {args.profile or 'default'}\n",
             flush=True,
         )
 

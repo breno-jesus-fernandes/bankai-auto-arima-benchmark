@@ -1,16 +1,10 @@
-"""Process-isolated single-trial worker.
-
-Configures thread env vars and physical CPU affinity BEFORE importing heavy
-numerical libraries, loads the cached dataset, signals readiness to the parent
-process, runs a single forecast call, and writes a structured JSON artifact.
-"""
+"""Process-isolated single-trial worker with optional stage-by-stage profiling."""
 from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
 import gc
 import importlib.metadata
-import json
 import os
 from pathlib import Path
 import platform
@@ -48,19 +42,147 @@ def _warmup_statsforecast(season_length: int) -> float:
     return time.perf_counter() - t0
 
 
-def _run_forecast(method: str, train_df: Any, season_length: int, freq: str | int, horizon: int, threads: int) -> Any:
+def _run_bankai_profiled(
+    train_df: Any,
+    season_length: int,
+    freq: str | int,
+    horizon: int,
+    threads: int,
+) -> tuple[Any, dict[str, Any]]:
+    import numpy as np
+    import pandas as pd
+    from bankai_auto_arima._native import auto_arima_panel_fit
+    from bankai_auto_arima.core import _generate_future_ds, _prepare_panel
+    from bankai_auto_arima.models import AutoARIMA as BankaiAutoARIMA
+
+    model = BankaiAutoARIMA(season_length=season_length)
+    t_total_0 = time.perf_counter()
+
+    t0 = time.perf_counter()
+    y_flat, indptr, uids, last_ds = _prepare_panel(train_df, "unique_id", "ds", "y")
+    t_prepare = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    uid_rep = np.repeat(uids, horizon)
+    ds_future = _generate_future_ds(last_ds, horizon, freq)
+    t_future_ds = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    panel = auto_arima_panel_fit(y_flat, indptr, n_jobs=threads, **model._rust_kwargs())
+    t_rust_fit = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    means, _ = panel.predict(horizon, [])
+    t_rust_predict = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    pred_df = pd.DataFrame({"unique_id": uid_rep, "ds": ds_future, model.alias: means})
+    t_df_build = time.perf_counter() - t0
+
+    t_total = time.perf_counter() - t_total_0
+    stages = {
+        "prepare_panel_s": t_prepare,
+        "generate_future_ds_s": t_future_ds,
+        "rust_fit_s": t_rust_fit,
+        "rust_predict_s": t_rust_predict,
+        "dataframe_build_s": t_df_build,
+        "total_profiled_s": t_total,
+        "prepare_panel_pct": 100.0 * t_prepare / t_total if t_total > 0 else 0.0,
+        "rust_fit_pct": 100.0 * t_rust_fit / t_total if t_total > 0 else 0.0,
+        "rust_predict_pct": 100.0 * t_rust_predict / t_total if t_total > 0 else 0.0,
+    }
+    return pred_df, stages
+
+
+def _diagnose_bankai_sub_stages(train_df: Any, season_length: int, sample_size: int = 100) -> dict[str, Any]:
+    """Post-timing single-thread diagnostic breakdown (ndiffs, nsdiffs, per-series fit tail latency)."""
+    import numpy as np
+    from bankai_auto_arima import AutoARIMA as BankaiAutoARIMA
+    from bankai_auto_arima import ndiffs, nsdiffs
+    from bankai_auto_arima.core import _prepare_panel
+
+    y_flat, indptr, uids, _ = _prepare_panel(train_df, "unique_id", "ds", "y")
+    n_total = len(uids)
+    take = min(sample_size, n_total)
+    step = max(1, n_total // take)
+    indices = list(range(0, n_total, step))[:take]
+
+    ndiffs_ms = []
+    nsdiffs_ms = []
+    fit_ms = []
+    slowest: list[tuple[float, str, int]] = []
+    model = BankaiAutoARIMA(season_length=season_length)
+
+    for idx in indices:
+        s, e = int(indptr[idx]), int(indptr[idx + 1])
+        y = y_flat[s:e]
+        uid = str(uids[idx])
+
+        t0 = time.perf_counter()
+        if season_length > 1:
+            _ = nsdiffs(y, m=season_length)
+        t_ns = (time.perf_counter() - t0) * 1000.0
+        nsdiffs_ms.append(t_ns)
+
+        t0 = time.perf_counter()
+        _ = ndiffs(y)
+        t_nd = (time.perf_counter() - t0) * 1000.0
+        ndiffs_ms.append(t_nd)
+
+        t0 = time.perf_counter()
+        model.fit(y)
+        t_fit = (time.perf_counter() - t0) * 1000.0
+        fit_ms.append(t_fit)
+        slowest.append((t_fit, uid, len(y)))
+
+    fit_arr = np.array(fit_ms, dtype=np.float64)
+    nd_arr = np.array(ndiffs_ms, dtype=np.float64)
+    ns_arr = np.array(nsdiffs_ms, dtype=np.float64)
+    slowest.sort(key=lambda x: x[0], reverse=True)
+
+    return {
+        "sample_series": len(indices),
+        "ndiffs_mean_ms": float(np.mean(nd_arr)),
+        "nsdiffs_mean_ms": float(np.mean(ns_arr)),
+        "fit_mean_ms": float(np.mean(fit_arr)),
+        "fit_p50_ms": float(np.quantile(fit_arr, 0.50)),
+        "fit_p90_ms": float(np.quantile(fit_arr, 0.90)),
+        "fit_p95_ms": float(np.quantile(fit_arr, 0.95)),
+        "fit_p99_ms": float(np.quantile(fit_arr, 0.99)),
+        "fit_max_ms": float(np.max(fit_arr)),
+        "stationarity_pct_of_fit": float(100.0 * (np.mean(nd_arr) + np.mean(ns_arr)) / np.mean(fit_arr))
+        if np.mean(fit_arr) > 0
+        else 0.0,
+        "top_10_slowest_series": [
+            {"unique_id": uid, "length": length, "fit_ms": round(ms, 2)}
+            for ms, uid, length in slowest[:10]
+        ],
+    }
+
+
+def _run_forecast(
+    method: str,
+    train_df: Any,
+    season_length: int,
+    freq: str | int,
+    horizon: int,
+    threads: int,
+    profile_stages: bool,
+) -> tuple[Any, dict[str, Any] | None]:
     if method == "bankai":
+        if profile_stages:
+            return _run_bankai_profiled(train_df, season_length, freq, horizon, threads)
         from bankai_auto_arima import AutoARIMA as BankaiAutoARIMA
         from bankai_auto_arima import StatsForecast as BankaiSF
 
         sf = BankaiSF(models=[BankaiAutoARIMA(season_length=season_length)], freq=freq, n_jobs=threads)
-        return sf.forecast(df=train_df, h=horizon)
+        return sf.forecast(df=train_df, h=horizon), None
     if method == "statsforecast":
         from statsforecast import StatsForecast as NixtlaSF
         from statsforecast.models import AutoARIMA as NixtlaAutoARIMA
 
         sf = NixtlaSF(models=[NixtlaAutoARIMA(season_length=season_length)], freq=freq, n_jobs=threads)
-        return sf.forecast(df=train_df, h=horizon)
+        return sf.forecast(df=train_df, h=horizon), None
     raise ValueError(f"Unsupported method: {method!r}")
 
 
@@ -111,20 +233,20 @@ def run_worker(args: argparse.Namespace) -> None:
             except OSError:
                 pass
 
-        # Handshake with parent process for external RSS tree polling
         if args.handshake:
             ready_file.touch()
             while not go_file.exists():
                 time.sleep(0.001)
 
         t0 = time.perf_counter()
-        pred_df = _run_forecast(
+        pred_df, stage_profile = _run_forecast(
             method=args.method,
             train_df=bundle.train_df,
             season_length=profile.season_length,
             freq=profile.freq,
             horizon=profile.horizon,
             threads=args.threads,
+            profile_stages=args.profile_stages,
         )
         elapsed_s = time.perf_counter() - t0
         end_rss = int(proc.memory_info().rss)
@@ -132,6 +254,10 @@ def run_worker(args: argparse.Namespace) -> None:
 
         if args.handshake:
             done_file.touch()
+
+        sub_stage_diag = None
+        if args.profile_stages and args.method == "bankai":
+            sub_stage_diag = _diagnose_bankai_sub_stages(bundle.train_df, profile.season_length)
 
         accuracy, per_series = compute_metrics(
             train_df=bundle.train_df,
@@ -165,6 +291,8 @@ def run_worker(args: argparse.Namespace) -> None:
                 "end_rss_bytes": end_rss,
                 "vmhwm_bytes": highwater,
                 "vmhwm_reset": hwm_reset,
+                "stage_profile": stage_profile,
+                "sub_stage_diagnostic": sub_stage_diag,
             },
             accuracy=accuracy,
             series_metrics_file=series_metrics_path,
@@ -210,6 +338,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--no-warmup", action="store_true")
     parser.add_argument("--no-strict-topology", action="store_true")
     parser.add_argument("--save-series-metrics", action="store_true")
+    parser.add_argument("--profile-stages", action="store_true")
     args = parser.parse_args(argv)
     run_worker(args)
 

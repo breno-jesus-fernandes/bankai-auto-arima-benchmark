@@ -1,0 +1,52 @@
+name: publish benchmark image
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      AWS_REGION: us-east-1
+      ECR_REPOSITORY: bankai-image-publisher-images
+      AWS_PUBLISH_ROLE: arn:aws:iam::642504869083:role/bankai-arima-image-publisher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.1"
+      - name: Run unit tests
+        run: |
+          sudo apt-get update && sudo apt-get install -y libgomp1
+          uv sync --locked
+          uv run pytest -q
+      - name: Build and smoke-test linux/amd64 image
+        run: |
+          docker build --platform linux/amd64 --build-arg VCS_REF="$GITHUB_SHA" -t bankai-arima-benchmark:publish .
+          docker run --rm --platform linux/amd64 bankai-arima-benchmark:publish \
+            --datasets m3_monthly --max-series 5 --threads 2 --repeats 1 \
+            --no-strict-topology --profile-stages --output-dir /tmp/publish-smoke
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_PUBLISH_ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: bankai-arima-img-${{ github.run_id }}
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: login
+      - name: Push to ECR and output immutable digest
+        env:
+          ECR_REGISTRY: ${{ steps.login.outputs.registry }}
+        run: |
+          set -euo pipefail
+          image_tag="arima-${GITHUB_SHA::8}-${GITHUB_RUN_ID}"
+          image_uri="${ECR_REGISTRY}/${ECR_REPOSITORY}:${image_tag}"
+          docker tag bankai-arima-benchmark:publish "$image_uri"
+          docker push "$image_uri"
+          digest=$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids "imageTag=$image_tag" --query 'imageDetails[0].imageDigest' --output text)
+          echo "Published: ${ECR_REGISTRY}/${ECR_REPOSITORY}@${digest}"
+          echo "Published: \`${ECR_REGISTRY}/${ECR_REPOSITORY}@${digest}\`" >> "$GITHUB_STEP_SUMMARY"

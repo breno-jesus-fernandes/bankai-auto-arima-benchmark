@@ -1,4 +1,4 @@
-"""Process-isolated benchmark runner with external RSS tree polling and S3 upload."""
+"""Process-isolated benchmark runner with RSS polling, stage profiling, fail-fast, and S3 upload."""
 from __future__ import annotations
 
 import argparse
@@ -47,6 +47,7 @@ def _run_isolated_trial(
     no_warmup: bool,
     no_strict_topology: bool,
     save_series_metrics: bool,
+    profile_stages: bool,
     final_output: Path,
 ) -> dict[str, Any]:
     worker_out = work_dir / f"{dataset}-{method}-t{threads}-r{repeat}.json"
@@ -81,13 +82,14 @@ def _run_isolated_trial(
         cmd.append("--no-strict-topology")
     if save_series_metrics:
         cmd.append("--save-series-metrics")
+    if profile_stages:
+        cmd.append("--profile-stages")
 
     child = subprocess.Popen(cmd)
     ps_proc = psutil.Process(child.pid)
     deadline = time.monotonic() + timeout_seconds
 
     try:
-        # Wait for worker to finish dataset loading + warmup
         while not ready_file.exists():
             if child.poll() is not None:
                 break
@@ -132,7 +134,6 @@ def _run_isolated_trial(
         exec_block["peak_tree_rss_mib"] = peak_tree_rss / (1024.0 * 1024.0)
         exec_block["delta_peak_tree_rss_mib"] = max(0, peak_tree_rss - baseline_tree_rss) / (1024.0 * 1024.0)
 
-    # Copy series metrics file if generated
     if save_series_metrics and payload.get("series_metrics_file"):
         src_csv = Path(payload["series_metrics_file"])
         if src_csv.exists():
@@ -153,15 +154,58 @@ def _upload_s3(bucket: str, prefix: str, path: Path) -> None:
     s3.upload_file(str(path), bucket, key)
 
 
+def _check_fail_fast(
+    cell_results: dict[str, dict[str, Any]],
+    max_smape_delta: float,
+) -> list[str]:
+    reasons: list[str] = []
+    bk = cell_results.get("bankai")
+    sf = cell_results.get("statsforecast")
+    if bk is None or bk.get("status") != "success":
+        reasons.append("bankai failed to execute")
+        return reasons
+    if sf is None or sf.get("status") != "success":
+        return reasons
+
+    bk_t = bk["execution"]["forecast_seconds"]
+    sf_t = sf["execution"]["forecast_seconds"]
+    if bk_t > sf_t:
+        reasons.append(f"bankai slower than statsforecast ({bk_t:.2f}s vs {sf_t:.2f}s)")
+
+    bk_ac = bk["accuracy"]
+    sf_ac = sf["accuracy"]
+    n_series = bk_ac["n_series"]
+    if bk_ac.get("n_nan_series", 0) > 0:
+        reasons.append(f"bankai produced NaN in {bk_ac['n_nan_series']}/{n_series} series")
+    extreme_limit = max(2, int(0.01 * n_series))
+    if bk_ac.get("n_extreme_series", 0) > extreme_limit and bk_ac["n_extreme_series"] > sf_ac.get("n_extreme_series", 0):
+        reasons.append(
+            f"bankai extreme blowups ({bk_ac['n_extreme_series']}) > statsforecast ({sf_ac.get('n_extreme_series', 0)})"
+        )
+
+    bk_smape = bk_ac.get("global_smape")
+    sf_smape = sf_ac.get("global_smape")
+    if bk_smape is None:
+        reasons.append("bankai global_smape is None/NaN")
+    elif sf_smape is not None and (bk_smape - sf_smape) > max_smape_delta:
+        reasons.append(
+            f"bankai sMAPE worse by +{bk_smape - sf_smape:.2f}pp ({bk_smape:.2f}% vs {sf_smape:.2f}%)"
+        )
+    return reasons
+
+
 def run_benchmark(args: argparse.Namespace) -> list[dict[str, Any]]:
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     cache_dir = Path(args.cache_dir)
     results: list[dict[str, Any]] = []
+    stop_early = False
 
     with tempfile.TemporaryDirectory(prefix="bankai-arima-worker-") as tmp:
         work_dir = Path(tmp)
         for dataset in args.datasets:
+            if stop_early:
+                break
             print(f"[{datetime.now(timezone.utc).isoformat()}] Preparing dataset: {dataset}", flush=True)
             bundle_dir = prepare_dataset(
                 dataset,
@@ -171,8 +215,10 @@ def run_benchmark(args: argparse.Namespace) -> list[dict[str, Any]]:
             )
 
             for threads in args.threads:
+                if stop_early:
+                    break
                 for repeat in range(1, args.repeats + 1):
-                    # Interleave methods across repeats to reduce drift bias
+                    cell_results: dict[str, dict[str, Any]] = {}
                     order = list(args.methods) if repeat % 2 == 1 else list(reversed(args.methods))
                     for method in order:
                         tag = f"{dataset}-t{threads}-r{repeat}-{method}"
@@ -189,9 +235,11 @@ def run_benchmark(args: argparse.Namespace) -> list[dict[str, Any]]:
                             no_warmup=args.no_warmup,
                             no_strict_topology=args.no_strict_topology,
                             save_series_metrics=args.save_series_metrics,
+                            profile_stages=args.profile_stages,
                             final_output=out_file,
                         )
                         results.append(payload)
+                        cell_results[method] = payload
 
                         if payload.get("status") == "success":
                             ex = payload["execution"]
@@ -202,9 +250,29 @@ def run_benchmark(args: argparse.Namespace) -> list[dict[str, Any]]:
                                 f"     OK | {ex['forecast_seconds']:.2f}s | "
                                 f"{ex['throughput_series_per_sec']:.1f} series/s | "
                                 f"peak RSS {ex['peak_tree_rss_mib']:.1f} MiB | "
-                                f"sMAPE {smape_str} | extreme={ac['n_extreme_series']} nan={ac['n_nan_series']}",
+                                f"sMAPE {smape_str} | p95={ac['series_smape']['p95']:.2f}% | "
+                                f"extreme={ac['n_extreme_series']} nan={ac['n_nan_series']}",
                                 flush=True,
                             )
+                            sp = ex.get("stage_profile")
+                            if sp:
+                                print(
+                                    f"     PROFILE | prep={sp['prepare_panel_s']:.3f}s ({sp['prepare_panel_pct']:.1f}%) | "
+                                    f"future_ds={sp['generate_future_ds_s']:.3f}s | "
+                                    f"rust_fit={sp['rust_fit_s']:.3f}s ({sp['rust_fit_pct']:.1f}%) | "
+                                    f"rust_pred={sp['rust_predict_s']:.3f}s | df={sp['dataframe_build_s']:.3f}s",
+                                    flush=True,
+                                )
+                            sd = ex.get("sub_stage_diagnostic")
+                            if sd:
+                                print(
+                                    f"     SUB-STAGE (n={sd['sample_series']}) | "
+                                    f"ndiffs={sd['ndiffs_mean_ms']:.2f}ms nsdiffs={sd['nsdiffs_mean_ms']:.2f}ms "
+                                    f"({sd['stationarity_pct_of_fit']:.1f}% of fit) | "
+                                    f"fit p50={sd['fit_p50_ms']:.2f}ms p95={sd['fit_p95_ms']:.2f}ms "
+                                    f"p99={sd['fit_p99_ms']:.2f}ms max={sd['fit_max_ms']:.2f}ms",
+                                    flush=True,
+                                )
                         else:
                             err = payload.get("error", {})
                             print(f"     FAILED | {err.get('type')}: {err.get('message')}", flush=True)
@@ -216,6 +284,26 @@ def run_benchmark(args: argparse.Namespace) -> list[dict[str, Any]]:
                             if csv_file.exists():
                                 _upload_s3(args.bucket, prefix, csv_file)
 
+                    if args.fail_fast and "bankai" in cell_results and "statsforecast" in cell_results:
+                        reasons = _check_fail_fast(cell_results, args.max_smape_delta)
+                        if reasons:
+                            print(f"  !! FAIL-FAST TRIGGERED on {dataset} (t={threads}): {'; '.join(reasons)}", flush=True)
+                            ff_file = output_dir / "fail_fast.json"
+                            atomic_json(
+                                ff_file,
+                                {
+                                    "triggered_at_utc": datetime.now(timezone.utc).isoformat(),
+                                    "dataset": dataset,
+                                    "threads": threads,
+                                    "repeat": repeat,
+                                    "reasons": reasons,
+                                },
+                            )
+                            if args.bucket:
+                                _upload_s3(args.bucket, f"{args.experiment or PROTOCOL}", ff_file)
+                            stop_early = True
+                            break
+
     return results
 
 
@@ -224,46 +312,23 @@ def main(argv: list[str] | None = None) -> None:
         prog="bankai-arima-bench",
         description="Process-isolated benchmark suite for bankai-auto-arima vs statsforecast.",
     )
-    parser.add_argument(
-        "--datasets",
-        nargs="+",
-        default=["m3_monthly"],
-        choices=sorted(PROFILES),
-        help="Dataset profiles to benchmark.",
-    )
-    parser.add_argument(
-        "--methods",
-        nargs="+",
-        default=list(METHODS),
-        choices=list(METHODS),
-        help="Engines to compare.",
-    )
-    parser.add_argument(
-        "--threads",
-        nargs="+",
-        type=int,
-        default=[4],
-        help="One or more thread counts (e.g., --threads 8 16 32 64).",
-    )
-    parser.add_argument("--repeats", type=int, default=1, help="Repeats per (dataset, threads, method).")
-    parser.add_argument("--max-series", type=int, default=None, help="Override max series count (useful for smoke tests).")
-    parser.add_argument("--seed", type=int, default=None, help="Optional deterministic seed when sampling max-series.")
-    parser.add_argument("--cache-dir", default="/tmp/bankai-arima-cache", help="Directory for cached datasets.")
-    parser.add_argument("--output-dir", default="results", help="Directory for JSON result artifacts.")
-    parser.add_argument("--bucket", default=None, help="Optional S3 bucket to upload artifacts.")
-    parser.add_argument("--experiment", default=PROTOCOL, help="S3 key prefix / experiment identifier.")
-    parser.add_argument("--timeout-seconds", type=int, default=7200, help="Per-trial timeout in seconds.")
-    parser.add_argument("--no-warmup", action="store_true", help="Disable Numba JIT warmup for statsforecast.")
-    parser.add_argument(
-        "--no-strict-topology",
-        action="store_true",
-        help="Allow logical CPU affinity fallback on virtualized CI hosts.",
-    )
-    parser.add_argument(
-        "--save-series-metrics",
-        action="store_true",
-        help="Save per-series accuracy CSV alongside each trial JSON for worst-series analysis.",
-    )
+    parser.add_argument("--datasets", nargs="+", default=["m3_monthly"], choices=sorted(PROFILES))
+    parser.add_argument("--methods", nargs="+", default=list(METHODS), choices=list(METHODS))
+    parser.add_argument("--threads", nargs="+", type=int, default=[4])
+    parser.add_argument("--repeats", type=int, default=1)
+    parser.add_argument("--max-series", type=int, default=None)
+    parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--cache-dir", default="/tmp/bankai-arima-cache")
+    parser.add_argument("--output-dir", default="results")
+    parser.add_argument("--bucket", default=None)
+    parser.add_argument("--experiment", default=PROTOCOL)
+    parser.add_argument("--timeout-seconds", type=int, default=7200)
+    parser.add_argument("--no-warmup", action="store_true")
+    parser.add_argument("--no-strict-topology", action="store_true")
+    parser.add_argument("--save-series-metrics", action="store_true")
+    parser.add_argument("--profile-stages", action="store_true", help="Log per-stage timing breakdown for bankai.")
+    parser.add_argument("--fail-fast", action="store_true", help="Stop remaining runs if bankai loses on speed or sMAPE.")
+    parser.add_argument("--max-smape-delta", type=float, default=1.0, help="Allowed sMAPE delta (pp) before fail-fast.")
     args = parser.parse_args(argv)
     run_benchmark(args)
 
