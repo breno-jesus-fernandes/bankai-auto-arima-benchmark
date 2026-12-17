@@ -50,7 +50,7 @@ DEFAULT_INSTANCE = "c7a.4xlarge"
 @dataclass(frozen=True)
 class DatasetProfile:
     name: str
-    source: str  # "m3" | "m4" | "hierarchical"
+    source: str  # "m1" | "m3" | "m4" | "m5" | "hierarchical" | "vn1"
     group: str
     season_length: int
     freq: str | int
@@ -63,6 +63,36 @@ class DatasetProfile:
 
 
 PROFILES: dict[str, DatasetProfile] = {
+    "m1_monthly": DatasetProfile(
+        name="m1_monthly",
+        source="m1",
+        group="Monthly",
+        season_length=12,
+        freq=1,
+        horizon=18,
+        max_series=None,
+        min_train_len=24,
+    ),
+    "m1_quarterly": DatasetProfile(
+        name="m1_quarterly",
+        source="m1",
+        group="Quarterly",
+        season_length=4,
+        freq=1,
+        horizon=8,
+        max_series=None,
+        min_train_len=12,
+    ),
+    "m1_yearly": DatasetProfile(
+        name="m1_yearly",
+        source="m1",
+        group="Yearly",
+        season_length=1,
+        freq=1,
+        horizon=6,
+        max_series=None,
+        min_train_len=8,
+    ),
     "m3_monthly": DatasetProfile(
         name="m3_monthly",
         source="m3",
@@ -162,6 +192,26 @@ PROFILES: dict[str, DatasetProfile] = {
         horizon=8,
         max_series=None,
         min_train_len=12,
+    ),
+    "m5_1k": DatasetProfile(
+        name="m5_1k",
+        source="m5",
+        group="M5",
+        season_length=7,
+        freq="D",
+        horizon=28,
+        max_series=1000,
+        min_train_len=28,
+    ),
+    "m5": DatasetProfile(
+        name="m5",
+        source="m5",
+        group="M5",
+        season_length=7,
+        freq="D",
+        horizon=28,
+        max_series=None,
+        min_train_len=28,
     ),
     "tourism_small": DatasetProfile(
         name="tourism_small",

@@ -93,11 +93,15 @@ Em todos os datasets (de 89 a 48.000 séries), o profile interno confirmou:
 
 | Perfil | Fonte | Sazonalidade (`m`) | Horizonte (`h`) | Séries |
 | --- | --- | ---: | ---: | ---: |
+| `m1_monthly` | M1 Monthly (Monash / Zenodo) | 12 | 18 | 617 (full) |
+| `m1_quarterly` | M1 Quarterly (Monash / Zenodo) | 4 | 8 | 198 (full) |
+| `m1_yearly` | M1 Yearly (Monash / Zenodo) | 1 | 6 | 181 (full) |
 | `m3_monthly` | M3 Monthly (`datasetsforecast`) | 12 | 18 | 1.428 (full) |
 | `m3_quarterly` | M3 Quarterly (`datasetsforecast`) | 4 | 8 | 756 (full) |
 | `m3_yearly` | M3 Yearly (`datasetsforecast`) | 1 | 6 | 645 (full) |
 | `m4_monthly_500` / `2k` / `5k` / `15k` / `m4_monthly` | M4 Monthly (`datasetsforecast`) | 12 | 18 | 500 – 48.000 (full) |
 | `m4_quarterly_15k` / `m4_quarterly` | M4 Quarterly (`datasetsforecast`) | 4 | 8 | 15.000 – 24.000 (full) |
+| `m5_1k` / `m5` | M5 Competition Walmart (`datasetsforecast`) | 7 | 28 | 1.000 / 30.490 (full) |
 | `tourism_small` | TourismSmall (`datasetsforecast`) | 12 | 12 | 89 (full) |
 | `tourism_large` | TourismLarge (`datasetsforecast`) | 12 | 12 | 555 (full) |
 | `vn1_1k` / `vn1` | VN1 Forecasting Competition (Phase 0–1) | 52 | 13 | 1.000 / 15.053 (full) |

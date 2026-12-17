@@ -36,9 +36,69 @@ def _hash_df(df: pd.DataFrame) -> str:
     return h.hexdigest()
 
 
+def _load_m1_tsf(group: str, raw_dir: Path) -> pd.DataFrame:
+    """Download and parse Monash M1 Competition .tsf archives from Zenodo."""
+    import urllib.request
+    import zipfile
+
+    urls = {
+        "Monthly": ("4656159", "m1_monthly_dataset.zip"),
+        "Quarterly": ("4656154", "m1_quarterly_dataset.zip"),
+        "Yearly": ("4656193", "m1_yearly_dataset.zip"),
+    }
+    if group not in urls:
+        raise ValueError(f"Unsupported M1 group: {group!r}")
+    record_id, filename = urls[group]
+    m1_dir = raw_dir / "m1"
+    m1_dir.mkdir(parents=True, exist_ok=True)
+    zip_path = m1_dir / filename
+    if not zip_path.exists():
+        url = f"https://zenodo.org/records/{record_id}/files/{filename}?download=1"
+        urllib.request.urlretrieve(url, zip_path)
+
+    uids: list[str] = []
+    ds_list: list[np.ndarray] = []
+    y_list: list[np.ndarray] = []
+    with zipfile.ZipFile(zip_path) as zf:
+        tsf_name = next(name for name in zf.namelist() if name.endswith(".tsf"))
+        in_data = False
+        with zf.open(tsf_name) as fh:
+            for raw_line in fh:
+                line = raw_line.decode("latin-1").strip()
+                if not line or line.startswith("#"):
+                    continue
+                if not in_data:
+                    if line.lower() == "@data":
+                        in_data = True
+                    continue
+                parts = line.split(":")
+                if len(parts) < 2:
+                    continue
+                uid = parts[0].strip()
+                raw_vals = parts[-1].split(",")
+                vals = np.array(
+                    [np.nan if v.strip() in ("", "?") else float(v) for v in raw_vals],
+                    dtype=np.float64,
+                )
+                n = len(vals)
+                uids.extend([uid] * n)
+                ds_list.append(np.arange(1, n + 1, dtype=np.int64))
+                y_list.append(vals)
+
+    return pd.DataFrame(
+        {
+            "unique_id": uids,
+            "ds": np.concatenate(ds_list),
+            "y": np.concatenate(y_list),
+        }
+    )
+
+
 def _load_raw(profile: DatasetProfile, raw_dir: Path) -> pd.DataFrame:
     raw_dir.mkdir(parents=True, exist_ok=True)
-    if profile.source == "m3":
+    if profile.source == "m1":
+        df = _load_m1_tsf(profile.group, raw_dir)
+    elif profile.source == "m3":
         from datasetsforecast.m3 import M3
 
         df, *_ = M3.load(directory=str(raw_dir), group=profile.group)
@@ -47,6 +107,12 @@ def _load_raw(profile: DatasetProfile, raw_dir: Path) -> pd.DataFrame:
 
         df, *_ = M4.load(directory=str(raw_dir), group=profile.group)
         df["ds"] = df["ds"].astype(int)
+    elif profile.source == "m5":
+        from datasetsforecast.m5 import M5
+
+        df, _, _ = M5.load(directory=str(raw_dir), cache=True)
+        df["ds"] = pd.to_datetime(df["ds"])
+        df["unique_id"] = df["unique_id"].astype(str)
     elif profile.source == "hierarchical":
         from datasetsforecast.hierarchical import HierarchicalData
 

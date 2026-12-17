@@ -19,6 +19,12 @@ def test_profiles_include_m4_15k_and_m3() -> None:
     assert "m4_monthly_15k" in PROFILES
     assert get_profile("m4_monthly_15k").max_series == 15000
     assert get_profile("m3_monthly").season_length == 12
+    assert get_profile("m1_monthly").season_length == 12
+    assert get_profile("m1_quarterly").season_length == 4
+    assert get_profile("m1_yearly").season_length == 1
+    assert get_profile("m5_1k").max_series == 1000
+    assert get_profile("m5").season_length == 7
+    assert get_profile("m5").horizon == 28
     with pytest.raises(ValueError):
         get_profile("nonexistent_dataset")
 
