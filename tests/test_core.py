@@ -115,3 +115,36 @@ def test_reporting_aggregates_and_computes_speedup(tmp_path: Path) -> None:
     assert (out_dir / "summary.csv").exists()
     bk_row = df[df["method"] == "bankai"].iloc[0]
     assert np.isclose(bk_row["speedup_vs_sf"], 5.0)
+
+
+def test_plot_scaling_writes_png_for_multi_repeat_runs(tmp_path: Path) -> None:
+    from bankai_arima_benchmark.plotting import plot_scaling
+
+    assert get_profile("m4_quarterly_5k").max_series == 5000
+    for threads in (2, 4, 8):
+        for rep in (1, 2):
+            for method, base_s, rss in (("statsforecast", 100.0, 1024.0 * threads), ("bankai", 10.0, 200.0)):
+                secs = base_s / threads * (1.0 + 0.02 * rep)
+                payload = {
+                    "status": "success",
+                    "dataset": "m4_quarterly_5k",
+                    "threads": threads,
+                    "repeat": rep,
+                    "method": method,
+                    "dataset_meta": {"n_series": 5000},
+                    "execution": {
+                        "forecast_seconds": secs,
+                        "throughput_series_per_sec": 5000.0 / secs,
+                        "peak_tree_rss_mib": rss,
+                    },
+                    "accuracy": {"global_smape": 10.4},
+                }
+                (tmp_path / f"m4_quarterly_5k-t{threads}-r{rep}-{method}.json").write_text(
+                    json.dumps(payload), encoding="utf-8"
+                )
+
+    out_png = tmp_path / "charts" / "scaling.png"
+    res = plot_scaling(tmp_path, out_png, dataset="m4_quarterly_5k")
+    assert res == out_png
+    assert out_png.exists()
+    assert out_png.stat().st_size > 10_000

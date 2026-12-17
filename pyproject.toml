@@ -13,6 +13,7 @@ dependencies = [
     "bankai-auto-arima==0.2.0a6",
     "boto3[crt]>=1.35",
     "datasetsforecast>=1.1,<2",
+    "matplotlib>=3.9,<4",
     "numpy>=2.0,<3",
     "pandas>=2.2,<3",
     "psutil>=6",
@@ -22,6 +23,7 @@ dependencies = [
 [project.scripts]
 bankai-arima-bench = "bankai_arima_benchmark.runner:main"
 bankai-arima-report = "bankai_arima_benchmark.reporting:main"
+bankai-arima-plot = "bankai_arima_benchmark.plotting:main"
 bankai-arima-aws = "bankai_arima_benchmark.aws_ecs:main"
 
 [dependency-groups]

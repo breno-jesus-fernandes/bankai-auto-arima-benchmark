@@ -173,6 +173,16 @@ PROFILES: dict[str, DatasetProfile] = {
         max_series=None,
         min_train_len=24,
     ),
+    "m4_quarterly_5k": DatasetProfile(
+        name="m4_quarterly_5k",
+        source="m4",
+        group="Quarterly",
+        season_length=4,
+        freq=1,
+        horizon=8,
+        max_series=5000,
+        min_train_len=12,
+    ),
     "m4_quarterly_15k": DatasetProfile(
         name="m4_quarterly_15k",
         source="m4",
