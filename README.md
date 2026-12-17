@@ -28,7 +28,7 @@ A metodologia segue o padrão do [bankai-boruta-benchmark](https://github.com/br
 | **M4 Quarterly** (full) | 24.000 | 4 | 8 | **22,64** | 224,02 | **9,89×** | 1.059,9 | **366,6 MiB** | 8.029,3 MiB | **21,9×** |
 | **M4 Monthly** (full) | 48.000 | 12 | 18 | **171,94** | 2.508,94 | **14,59×** | 279,2 | **939,3 MiB** | 18.977,9 MiB | **20,2×** |
 | **VN1 1k** (`m=52`) | 1.000 | 52 | 13 | **11,27** | 710,76 | **63,07×** | 88,7 | **154,0 MiB** | 5.833,9 MiB | **37,9×** |
-| **VN1** (full, `m=52`) | 15.053 | 52 | 13 | **110,25** | — *(est. ~3h06m)* | — | 136,5 | **478,6 MiB** | — | — |
+| **VN1** (full, `m=52`) | 15.053 | 52 | 13 | **110,25** | 11.422,27 | **103,60×** | 136,5 | **478,6 MiB** | 9.040,5 MiB | **18,9×** |
 
 ### 2. Acurácia, Viés e Paridade Série a Série
 
@@ -50,25 +50,27 @@ A metodologia segue o padrão do [bankai-boruta-benchmark](https://github.com/br
 | | `statsforecast` | **13,50** | **6,99** | **11,72** | +0,64 | 12,36 | **0,928** | 0 | |
 | **VN1 1k** (1.000) | `bankai` | 109,98 | 98,98 | 55,79 | -1,51 | 57,30 | **2,849** | 0 | 38,8% vs 40,7% (205 empates) |
 | | `statsforecast` | **108,46** | **95,89** | **54,84** | **+0,91** | **55,75** | 2,866 | 0 | |
-| **VN1 Full** (15.053) | `bankai` | 120,50 | 131,65 | 56,67 | **+0,11** | **56,78** | 6,384 | 0 | — |
+| **VN1 Full** (15.053) | `bankai` | 120,50 | 131,65 | 56,67 | **+0,11** | 56,78 | 6,384 | 0 | 32,8% vs 34,7% (4.885 empates) |
+| | `statsforecast` | **118,69** | **127,59** | **56,17** | +0,60 | **56,77** | **6,381** | 0 | |
 
 ---
 
 ## Análise Detalhada dos Resultados
 
 ### 1. Velocidade e Escalabilidade em Grande Escala
-- **Todos os 7 datasets completos do benchmark (75.473 séries) + `vn1_1k` (1.000 séries):**
-  - **`bankai-auto-arima 0.2.0a5`:** **`212,2s` (3m32s)** somados no total.
-  - **`statsforecast 2.1.1`:** **`3.517,0s` (58m37s)** somados no total — **`bankai` foi 16,6× mais rápido no agregado** (com speedups variando de **8,64×** em `M3 Monthly` até **63,07×** em `VN1 1k` e **71,75×** em `Tourism Small`).
+- **Todos os 8 datasets completos do benchmark (90.526 séries no total — M3, Tourism, M4 e VN1 full):**
+  - **`bankai-auto-arima 0.2.0a5`:** **`311,2s` (5m11s)** somados no total.
+  - **`statsforecast 2.1.1`:** **`14.228,5s` (3h57m09s)** somados no total — **`bankai` foi 45,7× mais rápido no agregado** (com speedups variando de **8,64×** em `M3 Monthly` até **71,75×** em `Tourism Small` e **103,60×** no `VN1 Full`).
 - **No maior dataset da suíte (`M4 Monthly`, 48.000 séries, `m=12`):** o `bankai` concluiu em **2m52s** (`171,94s`) contra **41m49s** (`2.508,94s`) do `statsforecast` (**14,59× mais rápido**).
-- **Em alta sazonalidade (`VN1`, `m=52`):** o `bankai` rodou as **15.053 séries completas do VN1 em 1m50s** (`110,25s`, `136,5 séries/s`). Na amostra `vn1_1k` (1.000 séries), o ganho sobre o `statsforecast` foi de **63,07×** (`11,27s` vs `710,76s`), graças ao atalho exato de estado estacionário do filtro de Kalman de Harvey ($O(r)$ após convergência de $P_{t|t} \to 0$), Lyapunov em ordem contígua `(i, k, j)` e busca stepwise first-improvement em Rust puro + Rayon.
+- **Em alta sazonalidade (`VN1 Full`, 15.053 séries, `m=52`):** o `bankai` concluiu em **1m50s** (`110,25s`, `136,5 séries/s`) contra **3h10m22s** (`11.422,27s`, `1,3 séries/s`) do `statsforecast` (**103,60× mais rápido**), graças ao atalho exato de estado estacionário do filtro de Kalman de Harvey ($O(r)$ após convergência de $P_{t|t} \to 0$), Lyapunov em ordem contígua `(i, k, j)` e busca stepwise first-improvement em Rust puro + Rayon.
 
 ### 2. Uso de Memória (Árvore de Processos Completa)
-- O `statsforecast` com `n_jobs=32` instancia 32 processos Python/Numba filhos, elevando o pico de RSS para **4,8 GiB – 18,5 GiB** (`18.977,9 MiB` no `M4 Monthly 48k`).
-- O `bankai-auto-arima` executa o paralelismo via **Rayon** em processo único com arrays zero-copy (`(y_flat, indptr)`), mantendo o pico de RSS entre **111 MiB e 939 MiB** (**20,2× a 43,4× menos RAM** em todos os datasets).
+- O `statsforecast` com `n_jobs=32` instancia 32 processos Python/Numba filhos, elevando o pico de RSS para **4,8 GiB – 18,5 GiB** (`9.040,5 MiB` no `VN1 Full` e `18.977,9 MiB` no `M4 Monthly 48k`).
+- O `bankai-auto-arima` executa o paralelismo via **Rayon** em processo único com arrays zero-copy (`(y_flat, indptr)`), mantendo o pico de RSS entre **111 MiB e 939 MiB** (**18,9× a 43,4× menos RAM** em todos os datasets).
 
 ### 3. Acurácia e Evolução no VN1 (`0.2.0a2` → `0.2.0a5`)
 - **Equivalência estatística plena em grande escala:**
+  - No **`VN1 Full` (15.053 séries, `m=52`)**, a métrica oficial da competição (**`VN1 Score = WAPE + |Bias%|`**) ficou em **empate técnico exato**: **`56,78`** (`bankai`, `WAPE 56,67%`, `Bias +0,11%`) vs **`56,77`** (`statsforecast`, `WAPE 56,17%`, `Bias +0,60%`) — diferença de apenas **`0,01` ponto** (`+0,01%`). O `MASE` médio também empatou (`6,384` vs `6,381`), com o `bankai` melhor na mediana (`0,822` vs `0,836`), `p90` (`7,984` vs `8,147`) e `p95` (`15,466` vs `15,647`), além de **4.885 empates exatos** série a série.
   - Em **`M4 Monthly` (48.000 séries)**, o `bankai` venceu mais séries no head-to-head (**22.847** vs **22.646**), obteve **menor viés (`+0,39%` vs `+0,64%`)** e **melhor `VN1 Score` (`12,20` vs `12,36`)**, com `sMAPE` a `0,08pp` (`13,58%` vs `13,50%`).
   - Em **`M4 Quarterly` (24.000 séries)**, o `bankai` venceu mais séries (**10.617** vs **10.323**), com `sMAPE` (`10,47%` vs `10,44%`) e `MASE` (`1,169` vs `1,168`) empatados na 2ª/3ª casa decimal.
   - Em **`M3 Monthly`**, **`M3 Quarterly`**, **`Tourism Small`** e **`Tourism Large`**, o `bankai` superou o `statsforecast` em `VN1 Score` (`WAPE + |Bias%|`).
@@ -76,7 +78,7 @@ A metodologia segue o padrão do [bankai-boruta-benchmark](https://github.com/br
 - **Evolução documentada no VN1 (`m=52`, demanda intermitente com zeros):**
   - `0.2.0a2` → `0.2.0a3`: clamp `max_P`/`max_Q <= floor(n / (3 * m))`, guarda contra CSS subdeterminado, checagem exata de raízes Schur-Cohn (`minroot >= 1.01`), refit MLE top-3 + baseline e Kalman steady-state ($O(r)$) eliminaram as explosões em `m=52` (`VN1 Score` caiu de `305,68` para `75,02` em `vn1_1k`).
   - `0.2.0a4`: implementação de **STL de Cleveland em Rust puro** no `nsdiffs(..., test="seas")` levou a concordância de `D` com o `statsforecast` de `978/1000` para **`1000/1000`** (`0` falsos positivos), derrubando o `VN1 Score` de `75,02` para `57,67`.
-  - `0.2.0a5`: otimização conjunta de `constant`/`drift` no L-BFGS, `nlags = floor(3 * sqrt(n) / 13)` no KPSS (`ndiffs` subiu para **`999/1000`**) e stepwise first-improvement reduziram o tempo em mais 30–44% e fecharam `vn1_1k` em **`VN1 Score = 57,30`** (com **MASE `2,849` melhor que `2,866`** do `statsforecast`) e **`vn1` full (15.053 séries) em `VN1 Score = 56,78` (`Bias = +0,11%`)**.
+  - `0.2.0a5`: otimização conjunta de `constant`/`drift` no L-BFGS, `nlags = floor(3 * sqrt(n) / 13)` no KPSS (`ndiffs` subiu para **`999/1000`**) e stepwise first-improvement reduziram o tempo em mais 30–44% e fecharam o **`VN1 Full` (15.053 séries)** em **`VN1 Score = 56,78`** vs **`56,77`** do `statsforecast` rodando **103,6× mais rápido** e com **18,9× menos RAM**.
 
 ### 4. Profile por Etapa (`bankai 0.2.0a5`)
 Em todos os datasets (de 89 a 48.000 séries), o profile interno confirmou:

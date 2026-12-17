@@ -22,12 +22,18 @@ CREDENTIAL_CODES = {
     "InvalidClientTokenId",
     "UnrecognizedClientException",
 }
-CREDENTIAL_ERRORS = (
-    botocore_errors.NoCredentialsError,
-    botocore_errors.TokenRetrievalError,
-    botocore_errors.CredentialRetrievalError,
-    botocore_errors.UnauthorizedSSOTokenError,
-    botocore_errors.SSOTokenLoadError,
+CREDENTIAL_ERRORS = tuple(
+    err
+    for err in (
+        botocore_errors.NoCredentialsError,
+        botocore_errors.TokenRetrievalError,
+        botocore_errors.CredentialRetrievalError,
+        botocore_errors.UnauthorizedSSOTokenError,
+        botocore_errors.SSOTokenLoadError,
+        getattr(botocore_errors, "LoginRefreshRequired", None),
+        getattr(botocore_errors, "LoginTokenLoadError", None),
+    )
+    if err is not None
 )
 
 
@@ -91,6 +97,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--max-series", type=int, default=None)
     parser.add_argument("--hours", type=int, default=1, help="Max runtime before AWS auto-shutdown.")
+    parser.add_argument("--timeout-seconds", type=int, default=None, help="Per-trial timeout passed to container.")
     parser.add_argument("--save-series-metrics", action="store_true")
     parser.add_argument("--profile-stages", action="store_true")
     parser.add_argument("--fail-fast", action="store_true")
@@ -152,6 +159,8 @@ def main(argv: list[str] | None = None) -> None:
     ]
     if args.max_series is not None:
         command.extend(["--max-series", str(args.max_series)])
+    if args.timeout_seconds is not None:
+        command.extend(["--timeout-seconds", str(args.timeout_seconds)])
     if args.save_series_metrics:
         command.append("--save-series-metrics")
     if args.profile_stages:
