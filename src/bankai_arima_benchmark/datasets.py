@@ -52,6 +52,34 @@ def _load_raw(profile: DatasetProfile, raw_dir: Path) -> pd.DataFrame:
 
         df, _, _ = HierarchicalData.load(directory=str(raw_dir), group=profile.group)
         df["ds"] = pd.to_datetime(df["ds"])
+    elif profile.source == "vn1":
+        import urllib.request
+
+        vn1_dir = raw_dir / "vn1"
+        vn1_dir.mkdir(parents=True, exist_ok=True)
+        p0_path = vn1_dir / "phase0_sales.csv"
+        p1_path = vn1_dir / "phase1_sales.csv"
+        base_url = "https://raw.githubusercontent.com/jrodenberg0/vn1_fcst/main"
+        if not p0_path.exists():
+            urllib.request.urlretrieve(f"{base_url}/Phase%200%20-%20Sales.csv", p0_path)
+        if not p1_path.exists():
+            urllib.request.urlretrieve(f"{base_url}/Phase%201%20-%20Sales.csv", p1_path)
+        p0 = pd.read_csv(p0_path)
+        p1 = pd.read_csv(p1_path)
+        id_cols = ["Client", "Warehouse", "Product"]
+        p0["unique_id"] = p0[id_cols].astype(str).agg("_".join, axis=1)
+        p1["unique_id"] = p1[id_cols].astype(str).agg("_".join, axis=1)
+        p0_dates = [c for c in p0.columns if c not in id_cols + ["unique_id"]]
+        p1_dates = [c for c in p1.columns if c not in id_cols + ["unique_id"]]
+        combined = pd.concat(
+            [
+                p0.melt(id_vars=["unique_id"], value_vars=p0_dates, var_name="ds", value_name="y"),
+                p1.melt(id_vars=["unique_id"], value_vars=p1_dates, var_name="ds", value_name="y"),
+            ],
+            ignore_index=True,
+        )
+        combined["ds"] = pd.to_datetime(combined["ds"])
+        df = combined
     else:
         raise ValueError(f"Unsupported dataset source: {profile.source!r}")
     return df[["unique_id", "ds", "y"]].dropna().copy()

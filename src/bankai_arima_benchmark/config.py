@@ -183,6 +183,26 @@ PROFILES: dict[str, DatasetProfile] = {
         max_series=None,
         min_train_len=24,
     ),
+    "vn1_1k": DatasetProfile(
+        name="vn1_1k",
+        source="vn1",
+        group="Phase0-1",
+        season_length=52,
+        freq="W-MON",
+        horizon=13,
+        max_series=1000,
+        min_train_len=104,
+    ),
+    "vn1": DatasetProfile(
+        name="vn1",
+        source="vn1",
+        group="Phase0-1",
+        season_length=52,
+        freq="W-MON",
+        horizon=13,
+        max_series=None,
+        min_train_len=104,
+    ),
 }
 
 

@@ -196,7 +196,7 @@ def main(argv: list[str] | None = None) -> None:
             cluster=outputs["Cluster"],
             taskDefinition=td_arn,
             count=1,
-            capacityProviderStrategy=[{"capacityProvider": outputs["CapacityProvider"], "weight": 1}],
+            launchType="EC2",
             placementConstraints=[
                 {"type": "distinctInstance"},
                 {"type": "memberOf", "expression": f"attribute:ecs.instance-type == {args.instance}"},

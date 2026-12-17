@@ -101,8 +101,10 @@ def compute_metrics(
         global_rmse = float(np.sqrt(np.mean((y_true - y_pred) ** 2)))
         sum_true = float(np.sum(np.abs(y_true)))
         global_wape = float(100.0 * np.sum(abs_err_all) / sum_true) if sum_true > 0 else float("nan")
+        global_bias_pct = float(100.0 * np.sum(y_pred - y_true) / sum_true) if sum_true > 0 else float("nan")
+        global_vn1_score = float(global_wape + abs(global_bias_pct)) if np.isfinite(global_wape) else float("nan")
     else:
-        global_smape = global_mae = global_rmse = global_wape = float("nan")
+        global_smape = global_mae = global_rmse = global_wape = global_bias_pct = global_vn1_score = float("nan")
 
     def _quantiles(arr: np.ndarray) -> dict[str, float | None]:
         if len(arr) == 0:
@@ -125,6 +127,8 @@ def compute_metrics(
         "global_mae": global_mae if np.isfinite(global_mae) else None,
         "global_rmse": global_rmse if np.isfinite(global_rmse) else None,
         "global_wape": global_wape if np.isfinite(global_wape) else None,
+        "global_bias_pct": global_bias_pct if np.isfinite(global_bias_pct) else None,
+        "global_vn1_score": global_vn1_score if np.isfinite(global_vn1_score) else None,
         "series_smape": _quantiles(finite_smape),
         "series_mase": _quantiles(finite_mase),
     }
