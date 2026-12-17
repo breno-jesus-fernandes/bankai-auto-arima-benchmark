@@ -244,21 +244,21 @@ wheels = [
 
 [[package]]
 name = "bankai-auto-arima"
-version = "0.2.0a3"
+version = "0.2.0a5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pandas" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c0/99/493bdb60269ba9ec2ddcda9ee539a0b8339e5906d6010503995d8cd7237e/bankai_auto_arima-0.2.0a3.tar.gz", hash = "sha256:23f08d0e47e47ece580ce375c49a17597e3cb696c5656ff74cc5a28d3c4bef49", size = 265653 }
+sdist = { url = "https://files.pythonhosted.org/packages/5e/89/44fbd17c71b05624eb3eb6a289fba2138ccab815bd4b58c509ed17774544/bankai_auto_arima-0.2.0a5.tar.gz", hash = "sha256:b6f4fc919eb1052a67f3b567b2f4305ca228f6f6b268257a8233ba28fc9a84f7", size = 268992 }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/45/dc/2e37a25eed9c3e8e1d741f4dc12d83a59894a08bcdc3bf85600aebdb2c32/bankai_auto_arima-0.2.0a3-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:cfd156da3e08581519f4b1ea97111e0dfeef2dcf6e803f0a706cd6918c8339b8", size = 466730 },
-    { url = "https://files.pythonhosted.org/packages/dc/b5/7cb2e337d90cb616986766257dd8d4cab153e1bc7da18dcdd4373a670c7a/bankai_auto_arima-0.2.0a3-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:6b45f21fdf996282541e85871e224fd19a843cae98cb571235bf8ceb3cf575b0", size = 461516 },
-    { url = "https://files.pythonhosted.org/packages/28/59/911e5ab910bdf1514bb4600e327aadb6c8becf9b146f6ab1ec02dd41c6cb/bankai_auto_arima-0.2.0a3-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:980a03d4a3becbef0e961265450402b252822f76a502df754db40fdcee351194", size = 507853 },
-    { url = "https://files.pythonhosted.org/packages/3f/fb/e0835a8fbbc709c41315e83e3ac2665c5c2e8b382e0f43840be3a32bb818/bankai_auto_arima-0.2.0a3-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:178ec822ca8e066bfd73cbd4f08e96a4edf39379f20b9bf04e638176d9a86356", size = 522609 },
-    { url = "https://files.pythonhosted.org/packages/e4/6c/5a8c706ac0245e714d485be2921865016bb69415feff2d03965e1c2dbeb4/bankai_auto_arima-0.2.0a3-cp311-abi3-win_amd64.whl", hash = "sha256:1d81f8536b241ff0d48eede100a80d3a693097ec67994aa086d45b8bc90cda85", size = 342605 },
-    { url = "https://files.pythonhosted.org/packages/35/e1/62673cc27425ae60a55622c5521e42d26e252424e1980625f70e727f2fb8/bankai_auto_arima-0.2.0a3-cp311-abi3-win_arm64.whl", hash = "sha256:a24a8018b2225197170fc040d5e21287ee9b4ebc3569e7ee116be383bc429e30", size = 328705 },
+    { url = "https://files.pythonhosted.org/packages/00/7a/9382b5788facd40547989caac5771cae9c945770d749972f320b536dcbbf/bankai_auto_arima-0.2.0a5-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:6c2b21b71016303595b3e80665ece81984fd1bd333fd4d6d9478e4042659868b", size = 472921 },
+    { url = "https://files.pythonhosted.org/packages/bb/c6/8bfbce8b31368df0d419b50191179706225ed94157f3b3c7f0715656b79b/bankai_auto_arima-0.2.0a5-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:3e06db6eccd3ad0340d526a657558a577da445575d6a1e07502bcc85690e7c45", size = 467521 },
+    { url = "https://files.pythonhosted.org/packages/da/fb/46a611998f875f28c3835950491bb40d6a30a384a740d73944206043ccdb/bankai_auto_arima-0.2.0a5-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:7d7888dadfede90c897df503a1f77f494d43769c56238f3ca83c44c58360e679", size = 513295 },
+    { url = "https://files.pythonhosted.org/packages/9a/f2/0d59695faa2fc1ab1c8760c831f0f0e90ef00d953b68ad91bf579f24f0f3/bankai_auto_arima-0.2.0a5-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:ff94f8091cefc9acf0beaf1157d037c55157f10d25ce448b028370c44bbcb90e", size = 532360 },
+    { url = "https://files.pythonhosted.org/packages/33/62/a73d4ecdc87512c04df5f6cfe0c796d821b4d15868f541d5d68b1f3228ac/bankai_auto_arima-0.2.0a5-cp311-abi3-win_amd64.whl", hash = "sha256:8a0876a94581b24e9dd1a853305ba9cf99bdee199c3dc3e9d69ea69262642cec", size = 351038 },
+    { url = "https://files.pythonhosted.org/packages/0e/6c/48f0b0f97f38b28fa72d515d65c0dc69b54fd5ab16c9ce4c13af6c1009c1/bankai_auto_arima-0.2.0a5-cp311-abi3-win_arm64.whl", hash = "sha256:02b9238abe0fc4169bd557e3440d4a7342aceab3103555f8dc750d2310f0457e", size = 333313 },
 ]
 
 [[package]]
@@ -283,7 +283,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "bankai-auto-arima", specifier = "==0.2.0a3" },
+    { name = "bankai-auto-arima", specifier = "==0.2.0a5" },
     { name = "boto3", extras = ["crt"], specifier = ">=1.35" },
     { name = "datasetsforecast", specifier = ">=1.1,<2" },
     { name = "numpy", specifier = ">=2.0,<3" },
