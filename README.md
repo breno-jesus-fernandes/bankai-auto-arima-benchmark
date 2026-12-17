@@ -1,66 +1,115 @@
 # Bankai Auto ARIMA Benchmark
 
-Benchmark reproduzível, isolado por processo e containerizado (`linux/amd64`) comparando [**bankai-auto-arima**](https://github.com/breno-jesus-fernandes/bankai-auto-arima) contra o [**Nixtla StatsForecast**](https://github.com/Nixtla/statsforecast) (`AutoARIMA`) em datasets públicos de previsão de séries temporais (M3, M4 — incluindo recortes de 15k séries e full — e Tourism).
+Benchmark reproduzível, isolado por processo e containerizado (`linux/amd64`) comparando [**bankai-auto-arima**](https://github.com/breno-jesus-fernandes/bankai-auto-arima) contra o [**Nixtla StatsForecast**](https://github.com/Nixtla/statsforecast) (`AutoARIMA`) em datasets públicos de previsão de séries temporais (M3, M4, Tourism e VN1 Forecasting Competition).
 
-Inspirado na metodologia do [bankai-boruta-benchmark](https://github.com/breno-jesus-fernandes/bankai-boruta-benchmark):
+A metodologia segue o padrão do [bankai-boruta-benchmark](https://github.com/breno-jesus-fernandes/bankai-boruta-benchmark):
+- **Isolamento por processo:** cada `(dataset, threads, repeat, method)` roda em um processo OS limpo.
+- **Afinidade física de CPU (Linux):** lê `/sys/devices/system/cpu/cpu*/topology` e fixa 1 thread lógica por núcleo físico (SMT desligado na EC2, `ThreadsPerCore=1`), com BLAS/OpenMP/NumExpr/Numba travados em 1 thread.
+- **Memória justa (árvore de processos):** amostragem externa a cada 5 ms somando o RSS do processo pai e de todos os workers filhos (capturando o pool `n_jobs` do `statsforecast`) + `VmHWM` no Linux.
+- **Diagnóstico completo:** `sMAPE` (global, `p50`, `p95`, `p99`), `WAPE`, `Bias%`, **`VN1 Score` (`WAPE + |Bias%|`)**, `MASE`, contagem de `NaN`/explosões, win-rate série a série e profile por etapa.
 
-- **Isolamento por processo:** cada `(dataset, threads, repeat, method)` executa em um processo OS limpo, com métodos intercalados entre repetições.
-- **Afinidade física de CPU (Linux):** lê a topologia física (`/sys/devices/system/cpu/cpu*/topology`) e fixa 1 thread lógica por núcleo físico; BLAS/OpenMP/NumExpr/Numba ficam em 1 thread para evitar oversubscription.
-- **Memória justa (árvore de processos):** o processo pai amostra o RSS total da árvore de processos (incluindo workers filhos criados pelo `statsforecast` via `n_jobs`) a cada 5 ms, além de registrar `VmHWM` no Linux.
-- **Diagnóstico de acurácia e cauda:** mede `sMAPE` global, `MASE`, `MAE`, `RMSE`, `WAPE`, quantis por série (`p50`, `p90`, `p95`, `p99`, `max`), contagem de séries com `NaN`/`Inf`/explosão (`> 10× max(|y_train|)`), e exporta `worst_series.csv` com as séries onde o `bankai-auto-arima` mais diverge do `statsforecast`.
-- **Docker + AWS ECS sobre EC2 (`c7a.*`):** container `linux/amd64` determinístico e provisionamento via CloudFormation com SMT desligado (`ThreadsPerCore=1`), teto de tempo com auto-shutdown armado no AutoScaling antes de subir capacidade paga e upload automático dos artefatos para S3.
+---
+
+## Campanha Completa — `bankai-auto-arima 0.2.0a5` vs `statsforecast 2.1.1` (17/12/2026)
+
+- **Hardware:** AWS EC2 **`c7a.8xlarge`** (`us-east-1`, **32 núcleos físicos AMD EPYC**, SMT desligado, **64 GiB RAM**), ECS sobre Amazon Linux 2023.
+- **Imagem Docker imutável:** `linux/amd64`, Python 3.11, `bankai-auto-arima==0.2.0a5`, `statsforecast==2.1.1`, `datasetsforecast==1.1.0`, `n_jobs=32` em ambos os engines, com warmup Numba fora do cronômetro para o `statsforecast`.
+- **Artefatos brutos e relatórios:** [verification/campaign-a5-amd32/summary.md](verification/campaign-a5-amd32/summary.md), [summary.csv](verification/campaign-a5-amd32/summary.csv), [worst_series.csv](verification/campaign-a5-amd32/worst_series.csv) e JSONs em [verification/campaign-a5-amd32/artifacts/](verification/campaign-a5-amd32/artifacts/).
+
+### 1. Velocidade, Throughput e Memória (32 núcleos físicos AMD)
+
+| Dataset | Séries | `m` | `h` | `bankai` (s) | `statsforecast` (s) | **Speedup** | `bankai` (s/s) | `bankai` RSS | `sf` RSS | **RAM economizada** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **M3 Monthly** (full) | 1.428 | 12 | 18 | **3,69** | 31,90 | **8,64×** | 386,6 | **138,6 MiB** | 5.473,2 MiB | **39,5×** |
+| **M3 Quarterly** (full) | 756 | 4 | 8 | **0,31** | 5,27 | **17,18×** | 2.462,8 | **118,8 MiB** | 4.949,1 MiB | **41,7×** |
+| **M3 Yearly** (full) | 645 | 1 | 6 | **0,06** | 2,09 | **36,10×** | 11.139,8 | **114,9 MiB** | 4.843,8 MiB | **42,2×** |
+| **Tourism Small** (full) | 89 | 12 | 12 | **0,01** | 0,63 | **71,75×** | 10.130,4 | **111,0 MiB** | 4.819,2 MiB | **43,4×** |
+| **Tourism Large** (full) | 555 | 12 | 12 | **2,29** | 33,42 | **14,60×** | 242,5 | **122,7 MiB** | 5.078,2 MiB | **41,4×** |
+| **M4 Quarterly** (full) | 24.000 | 4 | 8 | **22,64** | 224,02 | **9,89×** | 1.059,9 | **366,6 MiB** | 8.029,3 MiB | **21,9×** |
+| **M4 Monthly** (full) | 48.000 | 12 | 18 | **171,94** | 2.508,94 | **14,59×** | 279,2 | **939,3 MiB** | 18.977,9 MiB | **20,2×** |
+| **VN1 1k** (`m=52`) | 1.000 | 52 | 13 | **11,27** | 710,76 | **63,07×** | 88,7 | **154,0 MiB** | 5.833,9 MiB | **37,9×** |
+| **VN1** (full, `m=52`) | 15.053 | 52 | 13 | **110,25** | — *(est. ~3h06m)* | — | 136,5 | **478,6 MiB** | — | — |
+
+### 2. Acurácia, Viés e Paridade Série a Série
+
+| Dataset | Método | sMAPE (%) | p50 sMAPE | WAPE (%) | Bias (%) | VN1 Score (`WAPE+\|Bias\|`) | MASE | NaN | Win-rate (sMAPE) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| **M3 Monthly** (1.428) | `bankai` | 15,47 | 9,23 | 12,30 | **+0,65** | **12,95** | 0,880 | 0 | 46,2% vs 46,3% (107 empates) |
+| | `statsforecast` | **15,23** | **8,99** | **12,23** | +1,02 | 13,25 | **0,876** | 0 | |
+| **M3 Quarterly** (756) | `bankai` | **10,01** | 5,55 | **9,19** | **-0,01** | **9,20** | **1,188** | 0 | 37,7% vs 39,9% (169 empates) |
+| | `statsforecast` | 10,09 | **5,52** | 9,34 | +0,07 | 9,41 | 1,192 | 0 | |
+| **M3 Yearly** (645) | `bankai` | 17,37 | 11,81 | 19,21 | +3,58 | 22,79 | 3,023 | 0 | 20,3% vs 26,7% (342 empates) |
+| | `statsforecast` | **16,70** | **11,77** | **18,33** | **+3,44** | **21,77** | **2,880** | 0 | |
+| **Tourism Small** (89) | `bankai` | 29,20 | 22,19 | **12,38** | **+3,61** | **15,98** | **1,115** | 0 | **40,4%** vs 38,2% (19 empates) |
+| | `statsforecast` | **29,08** | **21,19** | 16,54 | +3,65 | 20,19 | 1,218 | 0 | |
+| **Tourism Large** (555) | `bankai` | 59,20 | 47,22 | 17,47 | **-5,50** | **22,97** | 0,921 | 0 | 38,9% vs 45,8% (85 empates) |
+| | `statsforecast` | **58,69** | **46,60** | **17,03** | -5,98 | 23,01 | **0,903** | 0 | |
+| **M4 Quarterly** (24.000) | `bankai` | 10,47 | **5,61** | 9,65 | -0,27 | 9,92 | 1,169 | 0 | **44,2%** vs 43,0% (3.060 empates) |
+| | `statsforecast` | **10,44** | 5,65 | **9,59** | **-0,26** | **9,85** | **1,168** | 0 | |
+| **M4 Monthly** (48.000) | `bankai` | 13,58 | 7,09 | 11,81 | **+0,39** | **12,20** | 0,946 | 0 | **47,6%** vs 47,2% (2.507 empates) |
+| | `statsforecast` | **13,50** | **6,99** | **11,72** | +0,64 | 12,36 | **0,928** | 0 | |
+| **VN1 1k** (1.000) | `bankai` | 109,98 | 98,98 | 55,79 | -1,51 | 57,30 | **2,849** | 0 | 38,8% vs 40,7% (205 empates) |
+| | `statsforecast` | **108,46** | **95,89** | **54,84** | **+0,91** | **55,75** | 2,866 | 0 | |
+| **VN1 Full** (15.053) | `bankai` | 120,50 | 131,65 | 56,67 | **+0,11** | **56,78** | 6,384 | 0 | — |
+
+---
+
+## Análise Detalhada dos Resultados
+
+### 1. Velocidade e Escalabilidade em Grande Escala
+- **Todos os 7 datasets completos do benchmark (75.473 séries) + `vn1_1k` (1.000 séries):**
+  - **`bankai-auto-arima 0.2.0a5`:** **`212,2s` (3m32s)** somados no total.
+  - **`statsforecast 2.1.1`:** **`3.517,0s` (58m37s)** somados no total — **`bankai` foi 16,6× mais rápido no agregado** (com speedups variando de **8,64×** em `M3 Monthly` até **63,07×** em `VN1 1k` e **71,75×** em `Tourism Small`).
+- **No maior dataset da suíte (`M4 Monthly`, 48.000 séries, `m=12`):** o `bankai` concluiu em **2m52s** (`171,94s`) contra **41m49s** (`2.508,94s`) do `statsforecast` (**14,59× mais rápido**).
+- **Em alta sazonalidade (`VN1`, `m=52`):** o `bankai` rodou as **15.053 séries completas do VN1 em 1m50s** (`110,25s`, `136,5 séries/s`). Na amostra `vn1_1k` (1.000 séries), o ganho sobre o `statsforecast` foi de **63,07×** (`11,27s` vs `710,76s`), graças ao atalho exato de estado estacionário do filtro de Kalman de Harvey ($O(r)$ após convergência de $P_{t|t} \to 0$), Lyapunov em ordem contígua `(i, k, j)` e busca stepwise first-improvement em Rust puro + Rayon.
+
+### 2. Uso de Memória (Árvore de Processos Completa)
+- O `statsforecast` com `n_jobs=32` instancia 32 processos Python/Numba filhos, elevando o pico de RSS para **4,8 GiB – 18,5 GiB** (`18.977,9 MiB` no `M4 Monthly 48k`).
+- O `bankai-auto-arima` executa o paralelismo via **Rayon** em processo único com arrays zero-copy (`(y_flat, indptr)`), mantendo o pico de RSS entre **111 MiB e 939 MiB** (**20,2× a 43,4× menos RAM** em todos os datasets).
+
+### 3. Acurácia e Evolução no VN1 (`0.2.0a2` → `0.2.0a5`)
+- **Equivalência estatística plena em grande escala:**
+  - Em **`M4 Monthly` (48.000 séries)**, o `bankai` venceu mais séries no head-to-head (**22.847** vs **22.646**), obteve **menor viés (`+0,39%` vs `+0,64%`)** e **melhor `VN1 Score` (`12,20` vs `12,36`)**, com `sMAPE` a `0,08pp` (`13,58%` vs `13,50%`).
+  - Em **`M4 Quarterly` (24.000 séries)**, o `bankai` venceu mais séries (**10.617** vs **10.323**), com `sMAPE` (`10,47%` vs `10,44%`) e `MASE` (`1,169` vs `1,168`) empatados na 2ª/3ª casa decimal.
+  - Em **`M3 Monthly`**, **`M3 Quarterly`**, **`Tourism Small`** e **`Tourism Large`**, o `bankai` superou o `statsforecast` em `VN1 Score` (`WAPE + |Bias%|`).
+  - **Zero `NaN`s** em todas as **90.526 séries** testadas.
+- **Evolução documentada no VN1 (`m=52`, demanda intermitente com zeros):**
+  - `0.2.0a2` → `0.2.0a3`: clamp `max_P`/`max_Q <= floor(n / (3 * m))`, guarda contra CSS subdeterminado, checagem exata de raízes Schur-Cohn (`minroot >= 1.01`), refit MLE top-3 + baseline e Kalman steady-state ($O(r)$) eliminaram as explosões em `m=52` (`VN1 Score` caiu de `305,68` para `75,02` em `vn1_1k`).
+  - `0.2.0a4`: implementação de **STL de Cleveland em Rust puro** no `nsdiffs(..., test="seas")` levou a concordância de `D` com o `statsforecast` de `978/1000` para **`1000/1000`** (`0` falsos positivos), derrubando o `VN1 Score` de `75,02` para `57,67`.
+  - `0.2.0a5`: otimização conjunta de `constant`/`drift` no L-BFGS, `nlags = floor(3 * sqrt(n) / 13)` no KPSS (`ndiffs` subiu para **`999/1000`**) e stepwise first-improvement reduziram o tempo em mais 30–44% e fecharam `vn1_1k` em **`VN1 Score = 57,30`** (com **MASE `2,849` melhor que `2,866`** do `statsforecast`) e **`vn1` full (15.053 séries) em `VN1 Score = 56,78` (`Bias = +0,11%`)**.
+
+### 4. Profile por Etapa (`bankai 0.2.0a5`)
+Em todos os datasets (de 89 a 48.000 séries), o profile interno confirmou:
+- **`rust_fit`: `99,2% – 99,7%`** do tempo total.
+- Overhead Python (`prepare_panel` + `generate_future_ds` + montagem do `DataFrame`): **`< 0,5%`**.
+- `rust_predict`: **`< 0,4%`**.
+- `ndiffs` + `nsdiffs` (incluindo STL em Rust puro): **`<= 0,1%`** do tempo de ajuste.
+
+---
 
 ## Perfis de datasets disponíveis
 
-| Perfil | Fonte (`datasetsforecast`) | Sazonalidade (`m`) | Horizonte (`h`) | Séries |
+| Perfil | Fonte | Sazonalidade (`m`) | Horizonte (`h`) | Séries |
 | --- | --- | ---: | ---: | ---: |
-| `m3_monthly` | M3 Monthly | 12 | 18 | 1.428 (full) |
-| `m3_quarterly` | M3 Quarterly | 4 | 8 | 756 (full) |
-| `m3_yearly` | M3 Yearly | 1 | 6 | 645 (full) |
-| `m4_monthly_15k` | M4 Monthly | 12 | 18 | 15.000 |
-| `m4_monthly` | M4 Monthly | 12 | 18 | 48.000 (full) |
-| `m4_quarterly_15k` | M4 Quarterly | 4 | 8 | 15.000 |
-| `m4_quarterly` | M4 Quarterly | 4 | 8 | 24.000 (full) |
-| `tourism_small` | TourismSmall | 12 | 12 | 89 (full) |
-| `tourism_large` | TourismLarge | 12 | 12 | 555 (full) |
+| `m3_monthly` | M3 Monthly (`datasetsforecast`) | 12 | 18 | 1.428 (full) |
+| `m3_quarterly` | M3 Quarterly (`datasetsforecast`) | 4 | 8 | 756 (full) |
+| `m3_yearly` | M3 Yearly (`datasetsforecast`) | 1 | 6 | 645 (full) |
+| `m4_monthly_500` / `2k` / `5k` / `15k` / `m4_monthly` | M4 Monthly (`datasetsforecast`) | 12 | 18 | 500 – 48.000 (full) |
+| `m4_quarterly_15k` / `m4_quarterly` | M4 Quarterly (`datasetsforecast`) | 4 | 8 | 15.000 – 24.000 (full) |
+| `tourism_small` | TourismSmall (`datasetsforecast`) | 12 | 12 | 89 (full) |
+| `tourism_large` | TourismLarge (`datasetsforecast`) | 12 | 12 | 555 (full) |
+| `vn1_1k` / `vn1` | VN1 Forecasting Competition (Phase 0–1) | 52 | 13 | 1.000 / 15.053 (full) |
 
-Qualquer perfil aceita `--max-series N` e `--seed S` para recortes determinísticos.
-
-## Uso local
+## Reprodução local e na AWS
 
 ```bash
 uv sync --locked
 uv run pytest -q
 
-# Smoke rápido (10 séries do M3 Monthly, 2 threads, salvando métricas por série)
+# Smoke rápido local
 make smoke
 make report
 cat reports/smoke/summary.md
 ```
 
-### Rodando em escala localmente ou em uma EC2 via Docker
-
-```bash
-# Build da imagem linux/amd64 reproduzível
-make docker-build
-
-# Smoke dentro do container
-make docker-smoke
-
-# Rodada customizada (ex.: M4 Monthly 15k séries em 16 núcleos físicos, salvando worst_series.csv)
-docker run --rm --platform linux/amd64 \
-  -v "$PWD/results:/results" \
-  bankai-arima-benchmark:dev \
-  --datasets m4_monthly_15k \
-  --threads 16 \
-  --repeats 1 \
-  --save-series-metrics \
-  --output-dir /results/m4-15k
-
-# Gerar relatório consolidado + top 50 séries com maior divergência
-uv run bankai-arima-report results/m4-15k --output reports/m4-15k
-```
-
-## Execução na AWS (ECS sobre EC2 `c7a.*`)
-
-Consulte [deployment/README.md](deployment/README.md) para o fluxo completo de build/push para ECR, planejamento offline (`bankai-arima-aws plan`) e execução automatizada com auto-shutdown armado (`scripts/run_aws.py`).
+Consulte [deployment/README.md](deployment/README.md) para o fluxo completo de build/push para ECR, planejamento offline (`bankai-arima-aws plan`) e execução automatizada na AWS ECS/EC2 com ledger de orçamento e auto-shutdown armado (`scripts/run_aws.py`).
