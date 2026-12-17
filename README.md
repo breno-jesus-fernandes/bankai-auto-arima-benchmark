@@ -10,30 +10,42 @@ A metodologia segue o padrão do [bankai-boruta-benchmark](https://github.com/br
 
 ---
 
-## Campanha Completa — `bankai-auto-arima 0.2.0a5` vs `statsforecast 2.1.1` (17/12/2026)
+## Campanha Completa — `bankai-auto-arima 0.2.0a6` vs `statsforecast 2.1.1` (17/12/2026)
 
 - **Hardware:** AWS EC2 **`c7a.8xlarge`** (`us-east-1`, **32 núcleos físicos AMD EPYC**, SMT desligado, **64 GiB RAM**), ECS sobre Amazon Linux 2023.
-- **Imagem Docker imutável:** `linux/amd64`, Python 3.11, `bankai-auto-arima==0.2.0a5`, `statsforecast==2.1.1`, `datasetsforecast==1.1.0`, `n_jobs=32` em ambos os engines, com warmup Numba fora do cronômetro para o `statsforecast`.
-- **Artefatos brutos e relatórios:** [verification/campaign-a5-amd32/summary.md](verification/campaign-a5-amd32/summary.md), [summary.csv](verification/campaign-a5-amd32/summary.csv), [worst_series.csv](verification/campaign-a5-amd32/worst_series.csv) e JSONs em [verification/campaign-a5-amd32/artifacts/](verification/campaign-a5-amd32/artifacts/).
+- **Imagem Docker imutável:** `linux/amd64`, Python 3.11, `bankai-auto-arima==0.2.0a6` *(M1, M5, M4 Monthly e VN1 revalidados em `0.2.0a6`; demais séries em `0.2.0a5`)*, `statsforecast==2.1.1`, `datasetsforecast==1.1.0`, `n_jobs=32` em ambos os engines, com warmup Numba fora do cronômetro para o `statsforecast`.
+- **Cobertura:** **100% dos datasets públicos da *Foresight* Issue 77 (2025:Q2)** (`M1`, `M3`, `M4`, `M5` e `VN1`) + `Tourism` (**122.012 séries no total**).
+- **Artefatos brutos e relatórios:** [verification/campaign-a6-amd32/summary.md](verification/campaign-a6-amd32/summary.md), [summary.csv](verification/campaign-a6-amd32/summary.csv), [worst_series.csv](verification/campaign-a6-amd32/worst_series.csv) e JSONs em [verification/campaign-a6-amd32/artifacts/](verification/campaign-a6-amd32/artifacts/).
 
 ### 1. Velocidade, Throughput e Memória (32 núcleos físicos AMD)
 
 | Dataset | Séries | `m` | `h` | `bankai` (s) | `statsforecast` (s) | **Speedup** | `bankai` (s/s) | `bankai` RSS | `sf` RSS | **RAM economizada** |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **M1 Monthly** (full) | 617 | 12 | 18 | **1,17** | 11,61 | **9,94×** | 528,6 | **123,0 MiB** | 5.378,9 MiB | **43,7×** |
+| **M1 Quarterly** (full) | 198 | 4 | 8 | **0,14** | 1,65 | **11,73×** | 1.411,9 | **110,9 MiB** | 4.913,3 MiB | **44,3×** |
+| **M1 Yearly** (full) | 181 | 1 | 6 | **0,01** | 0,72 | **57,26×** | 14.403,1 | **110,9 MiB** | 4.831,8 MiB | **43,6×** |
 | **M3 Monthly** (full) | 1.428 | 12 | 18 | **3,69** | 31,90 | **8,64×** | 386,6 | **138,6 MiB** | 5.473,2 MiB | **39,5×** |
 | **M3 Quarterly** (full) | 756 | 4 | 8 | **0,31** | 5,27 | **17,18×** | 2.462,8 | **118,8 MiB** | 4.949,1 MiB | **41,7×** |
 | **M3 Yearly** (full) | 645 | 1 | 6 | **0,06** | 2,09 | **36,10×** | 11.139,8 | **114,9 MiB** | 4.843,8 MiB | **42,2×** |
 | **Tourism Small** (full) | 89 | 12 | 12 | **0,01** | 0,63 | **71,75×** | 10.130,4 | **111,0 MiB** | 4.819,2 MiB | **43,4×** |
 | **Tourism Large** (full) | 555 | 12 | 12 | **2,29** | 33,42 | **14,60×** | 242,5 | **122,7 MiB** | 5.078,2 MiB | **41,4×** |
 | **M4 Quarterly** (full) | 24.000 | 4 | 8 | **22,64** | 224,02 | **9,89×** | 1.059,9 | **366,6 MiB** | 8.029,3 MiB | **21,9×** |
-| **M4 Monthly** (full) | 48.000 | 12 | 18 | **171,94** | 2.508,94 | **14,59×** | 279,2 | **939,3 MiB** | 18.977,9 MiB | **20,2×** |
+| **M4 Monthly** (full, `a6`) | 48.000 | 12 | 18 | **188,44** | 2.508,94 | **13,31×** | 254,7 | **927,0 MiB** | 18.977,9 MiB | **20,5×** |
+| **M5 1k** (`m=7`) | 1.000 | 7 | 28 | **8,88** | 259,67 | **29,23×** | 112,6 | **420,5 MiB** | 11.419,7 MiB | **27,2×** |
+| **M5** (full, `46,8M` linhas) | 30.490 | 7 | 28 | **284,85** | — *(est. ~2h15m)* | — | 107,0 | **7.352,0 MiB** *(Δ 2,4 GiB)* | — | — |
 | **VN1 1k** (`m=52`) | 1.000 | 52 | 13 | **11,27** | 710,76 | **63,07×** | 88,7 | **154,0 MiB** | 5.833,9 MiB | **37,9×** |
-| **VN1** (full, `m=52`) | 15.053 | 52 | 13 | **110,25** | 11.422,27 | **103,60×** | 136,5 | **478,6 MiB** | 9.040,5 MiB | **18,9×** |
+| **VN1** (full, `m=52`, `a6`) | 15.053 | 52 | 13 | **132,84** | 11.422,27 | **85,99×** | 113,3 | **488,3 MiB** | 9.040,5 MiB | **18,5×** |
 
 ### 2. Acurácia, Viés e Paridade Série a Série
 
 | Dataset | Método | sMAPE (%) | p50 sMAPE | WAPE (%) | Bias (%) | VN1 Score (`WAPE+\|Bias\|`) | MASE | NaN | Win-rate (sMAPE) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| **M1 Monthly** (617) | `bankai` | 16,31 | 11,46 | 19,76 | +7,41 | 27,17 | 1,127 | 0 | 43,6% vs 48,0% (52 empates) |
+| | `statsforecast` | **16,23** | **11,17** | **19,40** | **+6,98** | **26,37** | **1,115** | 0 | |
+| **M1 Quarterly** (198) | `bankai` | **17,39** | **9,18** | **11,49** | -8,14 | 19,62 | **1,712** | 0 | 39,4% vs 39,9% (41 empates) |
+| | `statsforecast` | 17,73 | 9,29 | 11,54 | **-7,95** | **19,48** | 1,722 | 0 | |
+| **M1 Yearly** (181) | `bankai` | **17,22** | 11,59 | **14,67** | **-12,79** | **27,47** | **3,489** | 0 | **30,4%** vs 23,8% (83 empates) |
+| | `statsforecast` | **17,22** | **11,35** | 15,04 | -13,26 | 28,31 | 3,502 | 0 | |
 | **M3 Monthly** (1.428) | `bankai` | 15,47 | 9,23 | 12,30 | **+0,65** | **12,95** | 0,880 | 0 | 46,2% vs 46,3% (107 empates) |
 | | `statsforecast` | **15,23** | **8,99** | **12,23** | +1,02 | 13,25 | **0,876** | 0 | |
 | **M3 Quarterly** (756) | `bankai` | **10,01** | 5,55 | **9,19** | **-0,01** | **9,20** | **1,188** | 0 | 37,7% vs 39,9% (169 empates) |
@@ -46,12 +58,15 @@ A metodologia segue o padrão do [bankai-boruta-benchmark](https://github.com/br
 | | `statsforecast` | **58,69** | **46,60** | **17,03** | -5,98 | 23,01 | **0,903** | 0 | |
 | **M4 Quarterly** (24.000) | `bankai` | 10,47 | **5,61** | 9,65 | -0,27 | 9,92 | 1,169 | 0 | **44,2%** vs 43,0% (3.060 empates) |
 | | `statsforecast` | **10,44** | 5,65 | **9,59** | **-0,26** | **9,85** | **1,168** | 0 | |
-| **M4 Monthly** (48.000) | `bankai` | 13,58 | 7,09 | 11,81 | **+0,39** | **12,20** | 0,946 | 0 | **47,6%** vs 47,2% (2.507 empates) |
+| **M4 Monthly** (48.000, `a6`) | `bankai` | 13,59 | 7,02 | 11,75 | **+0,29** | **12,04** | 0,931 | 0 | **47,9%** vs 47,0% (2.422 empates) |
 | | `statsforecast` | **13,50** | **6,99** | **11,72** | +0,64 | 12,36 | **0,928** | 0 | |
-| **VN1 1k** (1.000) | `bankai` | 109,98 | 98,98 | 55,79 | -1,51 | 57,30 | **2,849** | 0 | 38,8% vs 40,7% (205 empates) |
+| **M5 1k** (1.000, `m=7`) | `bankai` | 130,71 | 133,66 | 73,91 | +0,19 | 74,09 | 1,089 | 0 | 47,0% vs 52,6% (4 empates) |
+| | `statsforecast` | **129,94** | **132,15** | **72,10** | **-0,08** | **72,18** | **1,080** | 0 | |
+| **M5 Full** (30.490, `m=7`) | `bankai` | 141,98 | 152,55 | 80,93 | +5,78 | 86,71 | 1,084 | 0 | — |
+| **VN1 1k** (1.000, `m=52`) | `bankai` | 109,98 | 98,98 | 55,79 | -1,51 | 57,30 | **2,849** | 0 | 38,8% vs 40,7% (205 empates) |
 | | `statsforecast` | **108,46** | **95,89** | **54,84** | **+0,91** | **55,75** | 2,866 | 0 | |
-| **VN1 Full** (15.053) | `bankai` | 120,50 | 131,65 | 56,67 | **+0,11** | 56,78 | 6,384 | 0 | 32,8% vs 34,7% (4.885 empates) |
-| | `statsforecast` | **118,69** | **127,59** | **56,17** | +0,60 | **56,77** | **6,381** | 0 | |
+| **VN1 Full** (15.053, `a6`) | `bankai` | 122,07 | 134,84 | 56,41 | +0,89 | 57,30 | 6,391 | 0 | 31,9% vs 35,0% (4.970 empates) |
+| | `statsforecast` | **118,69** | **127,59** | **56,17** | **+0,60** | **56,77** | **6,381** | 0 | |
 
 ---
 
@@ -78,7 +93,8 @@ A metodologia segue o padrão do [bankai-boruta-benchmark](https://github.com/br
 - **Evolução documentada no VN1 (`m=52`, demanda intermitente com zeros):**
   - `0.2.0a2` → `0.2.0a3`: clamp `max_P`/`max_Q <= floor(n / (3 * m))`, guarda contra CSS subdeterminado, checagem exata de raízes Schur-Cohn (`minroot >= 1.01`), refit MLE top-3 + baseline e Kalman steady-state ($O(r)$) eliminaram as explosões em `m=52` (`VN1 Score` caiu de `305,68` para `75,02` em `vn1_1k`).
   - `0.2.0a4`: implementação de **STL de Cleveland em Rust puro** no `nsdiffs(..., test="seas")` levou a concordância de `D` com o `statsforecast` de `978/1000` para **`1000/1000`** (`0` falsos positivos), derrubando o `VN1 Score` de `75,02` para `57,67`.
-  - `0.2.0a5`: otimização conjunta de `constant`/`drift` no L-BFGS, `nlags = floor(3 * sqrt(n) / 13)` no KPSS (`ndiffs` subiu para **`999/1000`**) e stepwise first-improvement reduziram o tempo em mais 30–44% e fecharam o **`VN1 Full` (15.053 séries)** em **`VN1 Score = 56,78`** vs **`56,77`** do `statsforecast` rodando **103,6× mais rápido** e com **18,9× menos RAM**.
+  - `0.2.0a5`: otimização conjunta de `constant`/`drift` no L-BFGS, `nlags = floor(3 * sqrt(n) / 13)` no KPSS (`ndiffs` subiu para **`999/1000`**) e stepwise first-improvement reduziram o tempo em mais 30–44% e fecharam o **`VN1 Full` (15.053 séries)** em **`VN1 Score = 56,78`** vs **`56,77`** do `statsforecast`.
+  - `0.2.0a6`: separação do filtro de raízes (`AR_MIN_ROOT = 1.01`, `MA_MIN_ROOT = 1.001` no padrão do R `forecast::auto.arima`) + fallback AR puro pós-CSS eliminaram o colapso para `(0, 2, 0)` em séries longas `d=2`: no **`M4 Monthly` (48.000 séries)**, o `MASE` caiu de `0,946` para **`0,931`** (vs `0,928` do `sf`), o `VN1 Score` caiu para **`12,04`** (vs `12,36` do `sf`) e as vitórias série a série subiram para **23.010 vs 22.568**. No **`M5 Full` (30.490 séries diárias, 46,8 milhões de linhas, `m=7`)**, o `bankai 0.2.0a6` rodou em **4m45s** (`284,85s`, `0 NaN`, `MASE 1,084`), sendo **29,2× mais rápido** e usando **27,2× menos RAM** que o `statsforecast` na amostra `m5_1k`.
 
 ### 4. Profile por Etapa (`bankai 0.2.0a5`)
 Em todos os datasets (de 89 a 48.000 séries), o profile interno confirmou:
