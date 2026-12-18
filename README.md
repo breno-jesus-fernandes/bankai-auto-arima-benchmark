@@ -70,6 +70,28 @@ A metodologia segue o padrão do [bankai-boruta-benchmark](https://github.com/br
 
 ---
 
+## Benchmark de Escala de Núcleos (`M4 Quarterly` 5.000 séries, 5 repetições / núcleo)
+
+Para medir a escalabilidade paralela real (Rayon em processo único vs `multiprocessing` do `statsforecast`) sem interferência de SMT, rodamos **50 execuções isoladas por processo** (`[2, 4, 8, 16, 32]` núcleos físicos × **5 repetições** × 2 métodos) na **`c7a.8xlarge` (AMD EPYC, SMT off)** com `bankai-auto-arima 0.2.0a6` vs `statsforecast 2.1.1`.
+
+![Core Scaling: M4 Quarterly 5,000 series](verification/scaling-m4q5k-amd32/scaling_m4_quarterly_5k.png)
+
+| Núcleos físicos | `bankai` mediana (s) | `bankai` (s/s) | Escala `bankai` *(vs 2c)* | `bankai` RAM | `sf` mediana (s) | `sf` (s/s) | Escala `sf` *(vs 2c)* | `sf` RAM | **Speedup** | **RAM economizada** |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **2** | **84,82** | 58,9 | 1,00× | **159,4 MiB** | 647,96 | 7,7 | 1,00× | 569,0 MiB | **7,64×** | **3,6×** |
+| **4** | **41,47** | 120,6 | **2,05×** *(102%)* | **160,5 MiB** | 328,04 | 15,2 | 1,98× *(99%)* | 900,3 MiB | **7,91×** | **5,6×** |
+| **8** | **20,83** | 240,0 | **4,07×** *(102%)* | **162,1 MiB** | 163,13 | 30,7 | 3,97× *(99%)* | 1.563,9 MiB | **7,83×** | **9,6×** |
+| **16** | **10,54** | 474,4 | **8,05×** *(101%)* | **165,1 MiB** | 81,30 | 61,5 | 7,97× *(100%)* | 2.893,6 MiB | **7,71×** | **17,5×** |
+| **32** | **5,43** | **920,8** | **15,62×** *(97,6%)* | **170,2 MiB** | 41,40 | 120,8 | 15,65× *(97,8%)* | 5.569,6 MiB | **7,62×** | **32,7×** |
+
+**Principais achados da curva de escala:**
+- **Eficiência paralela de ~98% até 32 núcleos físicos:** ao multiplicar os núcleos por `16×` (`2 → 32`), o `bankai` acelerou **`15,62×`** (`84,82s → 5,43s`, `920,8 séries/s`), mantendo speedup constante de **`7,6×–7,9×`** em toda a curva.
+- **Memória $O(1)$ vs $O(N_{\text{cores}})$:** ao escalar de `2` para `32` núcleos, a RAM do `bankai` subiu apenas **`+10,8 MiB`** (`159,4 → 170,2 MiB`, praticamente plana), enquanto a do `statsforecast` saltou **`9,8×`** (`569 MiB → 5,44 GiB` — **`32,7×` mais RAM** em 32 cores).
+- **Determinismo e acurácia invariantes ao número de cores:** `sMAPE 8,89%`, `WAPE 8,83%`, `Bias +0,08%`, `MASE 1,140` e `0 NaN` idênticos em todos os 5 níveis de núcleos e todas as 5 repetições.
+- **Artefatos brutos (50 JSONs):** [verification/scaling-m4q5k-amd32/summary.md](verification/scaling-m4q5k-amd32/summary.md) e [verification/scaling-m4q5k-amd32/artifacts/](verification/scaling-m4q5k-amd32/artifacts/).
+
+---
+
 ## Análise Detalhada dos Resultados
 
 ### 1. Velocidade e Escalabilidade em Grande Escala

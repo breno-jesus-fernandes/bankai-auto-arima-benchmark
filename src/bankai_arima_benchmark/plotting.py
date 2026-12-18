@@ -149,13 +149,13 @@ def plot_scaling(
     for t in threads_all:
         if t in bk.index and t in sf.index:
             ratio = float(sf.loc[t, "sec_med"]) / float(bk.loc[t, "sec_med"])
-            y_pos = float(bk.loc[t, "sec_med"]) * 0.72
+            y_pos = float(bk.loc[t, "sec_med"]) * 1.38
             ax.annotate(
                 f"{ratio:.1f}×",
                 xy=(t, float(bk.loc[t, "sec_med"])),
                 xytext=(t, y_pos),
                 ha="center",
-                va="top",
+                va="bottom",
                 fontsize=8.5,
                 fontweight="bold",
                 color=colors["bankai"],
