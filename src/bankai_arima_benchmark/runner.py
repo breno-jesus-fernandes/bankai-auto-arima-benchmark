@@ -15,6 +15,8 @@ import psutil
 
 from .config import METHODS, PROFILES, PROTOCOL, atomic_json
 from .datasets import prepare_dataset
+from .memory import CgroupPeak, PeakTracker, sample_tree
+from .engines import DEFAULT_LEVELS, DEFAULT_NMODELS, ENGINE_PROFILES, get_engine_profile
 
 
 def _process_tree_rss_bytes(proc: psutil.Process) -> int:
@@ -49,6 +51,9 @@ def _run_isolated_trial(
     save_series_metrics: bool,
     profile_stages: bool,
     final_output: Path,
+    levels: list[float] | None = None,
+    nmodels: int = DEFAULT_NMODELS,
+    pss_interval_seconds: float = 0.05,
 ) -> dict[str, Any]:
     worker_out = work_dir / f"{dataset}-{method}-t{threads}-r{repeat}.json"
     ready_file = worker_out.with_suffix(".ready")
@@ -75,6 +80,10 @@ def _run_isolated_trial(
         "--output",
         str(worker_out),
         "--handshake",
+        "--nmodels",
+        str(nmodels),
+        "--levels",
+        *[f"{lv:g}" for lv in (DEFAULT_LEVELS if levels is None else levels)],
     ]
     if no_warmup:
         cmd.append("--no-warmup")
@@ -100,10 +109,21 @@ def _run_isolated_trial(
 
         baseline_tree_rss = _process_tree_rss_bytes(ps_proc) if child.poll() is None else 0
         peak_tree_rss = baseline_tree_rss
+        # Physical memory: PSS over the tree (shared pages weighted 1/k) plus the
+        # kernel high-water mark of the cgroup, reset right before the timed region.
+        pss_tracker = PeakTracker()
+        pss_tracker.update(sample_tree(child.pid))
+        cgroup = CgroupPeak()
+        cgroup.reset()
+        cgroup_baseline = cgroup.current_bytes()
+        next_pss = time.monotonic()
         go_file.touch()
 
         while not done_file.exists() and child.poll() is None:
             peak_tree_rss = max(peak_tree_rss, _process_tree_rss_bytes(ps_proc))
+            if time.monotonic() >= next_pss:
+                pss_tracker.update(sample_tree(child.pid))
+                next_pss = time.monotonic() + pss_interval_seconds
             if time.monotonic() > deadline:
                 for sub in ps_proc.children(recursive=True):
                     sub.kill()
@@ -111,6 +131,9 @@ def _run_isolated_trial(
                 raise TimeoutError(f"Worker timed out during forecast: {dataset}/{method}")
             time.sleep(0.005)
 
+        pss_tracker.update(sample_tree(child.pid))
+        cgroup_block = cgroup.to_dict(baseline_current_bytes=cgroup_baseline)
+        cgroup.close()
         remaining = max(5.0, deadline - time.monotonic())
         child.wait(timeout=remaining)
     except Exception:
@@ -133,6 +156,11 @@ def _run_isolated_trial(
         exec_block["delta_peak_tree_rss_bytes"] = max(0, peak_tree_rss - baseline_tree_rss)
         exec_block["peak_tree_rss_mib"] = peak_tree_rss / (1024.0 * 1024.0)
         exec_block["delta_peak_tree_rss_mib"] = max(0, peak_tree_rss - baseline_tree_rss) / (1024.0 * 1024.0)
+        memory_block = {**pss_tracker.to_dict(), **cgroup_block, "pss_interval_seconds": pss_interval_seconds}
+        exec_block["memory"] = memory_block
+        # Headline physical-memory figures (the RSS sum above is kept only for continuity).
+        exec_block["pss_peak_mib"] = memory_block.get("pss_peak_mib")
+        exec_block["cgroup_memory_peak_mib"] = memory_block.get("cgroup_memory_peak_mib")
 
     if save_series_metrics and payload.get("series_metrics_file"):
         src_csv = Path(payload["series_metrics_file"])
@@ -144,6 +172,10 @@ def _run_isolated_trial(
 
     atomic_json(final_output, payload)
     return payload
+
+
+def _fmt_mib(value: float | None) -> str:
+    return f"{value:.1f} MiB" if value is not None else "n/a"
 
 
 def _upload_s3(bucket: str, prefix: str, path: Path) -> None:
@@ -159,8 +191,14 @@ def _check_fail_fast(
     max_smape_delta: float,
 ) -> list[str]:
     reasons: list[str] = []
-    bk = cell_results.get("bankai")
-    sf = cell_results.get("statsforecast")
+    def _first(engine: str) -> dict[str, Any] | None:
+        for name, payload in cell_results.items():
+            if get_engine_profile(name).engine == engine:
+                return payload
+        return None
+
+    bk = _first("bankai")
+    sf = _first("statsforecast")
     if bk is None or bk.get("status") != "success":
         reasons.append("bankai failed to execute")
         return reasons
@@ -237,6 +275,9 @@ def run_benchmark(args: argparse.Namespace) -> list[dict[str, Any]]:
                             save_series_metrics=args.save_series_metrics,
                             profile_stages=args.profile_stages,
                             final_output=out_file,
+                            levels=args.levels,
+                            nmodels=args.nmodels,
+                            pss_interval_seconds=args.pss_interval_ms / 1000.0,
                         )
                         results.append(payload)
                         cell_results[method] = payload
@@ -249,18 +290,17 @@ def run_benchmark(args: argparse.Namespace) -> list[dict[str, Any]]:
                             print(
                                 f"     OK | {ex['forecast_seconds']:.2f}s | "
                                 f"{ex['throughput_series_per_sec']:.1f} series/s | "
-                                f"peak RSS {ex['peak_tree_rss_mib']:.1f} MiB | "
+                                f"PSS {_fmt_mib(ex.get('pss_peak_mib'))} | RSS-sum {ex['peak_tree_rss_mib']:.1f} MiB | "
                                 f"sMAPE {smape_str} | p95={ac['series_smape']['p95']:.2f}% | "
                                 f"extreme={ac['n_extreme_series']} nan={ac['n_nan_series']}",
                                 flush=True,
                             )
-                            sp = ex.get("stage_profile")
-                            if sp:
+                            tm = ex.get("timing")
+                            if tm:
                                 print(
-                                    f"     PROFILE | prep={sp['prepare_panel_s']:.3f}s ({sp['prepare_panel_pct']:.1f}%) | "
-                                    f"future_ds={sp['generate_future_ds_s']:.3f}s | "
-                                    f"rust_fit={sp['rust_fit_s']:.3f}s ({sp['rust_fit_pct']:.1f}%) | "
-                                    f"rust_pred={sp['rust_predict_s']:.3f}s | df={sp['dataframe_build_s']:.3f}s",
+                                    f"     TIMING | prep={tm['prep_seconds']:.3f}s | "
+                                    f"engine={tm['engine_seconds']:.3f}s | post={tm['post_seconds']:.3f}s | "
+                                    f"warmup={ex.get('warmup_seconds', 0.0):.3f}s (untimed)",
                                     flush=True,
                                 )
                             sd = ex.get("sub_stage_diagnostic")
@@ -284,7 +324,7 @@ def run_benchmark(args: argparse.Namespace) -> list[dict[str, Any]]:
                             if csv_file.exists():
                                 _upload_s3(args.bucket, prefix, csv_file)
 
-                    if args.fail_fast and "bankai" in cell_results and "statsforecast" in cell_results:
+                    if args.fail_fast and len(cell_results) >= 2:
                         reasons = _check_fail_fast(cell_results, args.max_smape_delta)
                         if reasons:
                             print(f"  !! FAIL-FAST TRIGGERED on {dataset} (t={threads}): {'; '.join(reasons)}", flush=True)
@@ -310,10 +350,18 @@ def run_benchmark(args: argparse.Namespace) -> list[dict[str, Any]]:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         prog="bankai-arima-bench",
-        description="Process-isolated benchmark suite for bankai-auto-arima vs statsforecast.",
+        description="Process-isolated benchmark suite for bankai-auto-arima vs statsforecast vs R forecast.",
     )
     parser.add_argument("--datasets", nargs="+", default=["m3_monthly"], choices=sorted(PROFILES))
-    parser.add_argument("--methods", nargs="+", default=list(METHODS), choices=list(METHODS))
+    parser.add_argument(
+        "--methods",
+        nargs="+",
+        default=list(METHODS),
+        choices=sorted(ENGINE_PROFILES),
+        help="Engine profiles: {bankai,sf,r}_{exact,approx,auto} or the legacy bankai/statsforecast defaults.",
+    )
+    parser.add_argument("--levels", nargs="*", type=float, default=list(DEFAULT_LEVELS), help="Prediction interval levels.")
+    parser.add_argument("--nmodels", type=int, default=DEFAULT_NMODELS, help="Stepwise model budget for every engine.")
     parser.add_argument("--threads", nargs="+", type=int, default=[4])
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--max-series", type=int, default=None)
@@ -322,6 +370,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--output-dir", default="results")
     parser.add_argument("--bucket", default=None)
     parser.add_argument("--experiment", default=PROTOCOL)
+    parser.add_argument(
+        "--pss-interval-ms",
+        type=float,
+        default=50.0,
+        help="Sampling period of the PSS reader (/proc/<pid>/smaps_rollup) over the process tree.",
+    )
     parser.add_argument("--timeout-seconds", type=int, default=7200)
     parser.add_argument("--no-warmup", action="store_true")
     parser.add_argument("--no-strict-topology", action="store_true")

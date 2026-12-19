@@ -1,0 +1,189 @@
+{
+  "accuracy": {
+    "coverage_80": 0.8164794007490638,
+    "coverage_95": 0.9335205992509362,
+    "coverage_error_80": 0.016479400749063733,
+    "coverage_error_95": -0.016479400749063733,
+    "equivalence_metrics": [
+      "mase",
+      "smape"
+    ],
+    "global_bias_pct": 3.6532669754341085,
+    "global_mae": 531.7440669120308,
+    "global_rmse": 1340.8194363474624,
+    "global_smape": 29.080950652118435,
+    "global_vn1_score": 20.192855892186365,
+    "global_wape": 16.53958891675226,
+    "mean_mase": 1.2177881721844894,
+    "median_mase": 0.9902068572359316,
+    "msis_80": 5.481522422778429,
+    "msis_95": 8.15321477057786,
+    "n_extreme_series": 0,
+    "n_inf_series": 0,
+    "n_nan_series": 0,
+    "n_series": 89,
+    "naive2_mase": 1.3354434887263076,
+    "naive2_smape": 32.911682955218666,
+    "native_metrics": [
+      "smape",
+      "owa"
+    ],
+    "native_value": {
+      "owa": 0.8977518221259586,
+      "smape": 29.08095065211844
+    },
+    "owa": 0.8977518221259586,
+    "primary_metric": "mase",
+    "scaled_width_80": 3.9125447714701926,
+    "scaled_width_95": 5.9837208631736445,
+    "series_mase": {
+      "max": 3.808853570616583,
+      "mean": 1.2177881721844894,
+      "p50": 0.9902068572359316,
+      "p90": 2.10737769084295,
+      "p95": 2.718202732635993,
+      "p99": 3.6799012887871
+    },
+    "series_smape": {
+      "max": 86.31761307152712,
+      "mean": 29.08095065211844,
+      "p50": 21.193013471067925,
+      "p90": 58.945842980631134,
+      "p95": 65.05795228228325,
+      "p99": 83.92463776796072
+    },
+    "smape_defined": true
+  },
+  "dataset": "tourism_small",
+  "dataset_meta": {
+    "max_series_applied": null,
+    "n_series": 89,
+    "n_test_rows": 1068,
+    "n_train_rows": 2136,
+    "seed": null,
+    "test_hash": "5540f713581833bc97e748e336114dfd49b677f3abb08b91d074bc696b4f5b7a",
+    "train_hash": "52f1c0da31d8fb9d4baa72e01d2ddbe6aec2da582d25e65ffb3bee1e330308bc"
+  },
+  "engine": {
+    "approximation": false,
+    "engine": "statsforecast",
+    "levels": [
+      80.0,
+      95.0
+    ],
+    "meta": {
+      "backend": "numba + multiprocessing",
+      "n_jobs": 2
+    },
+    "mode": "exact",
+    "name": "sf_exact",
+    "nmodels": 94,
+    "stepwise": true
+  },
+  "error": null,
+  "execution": {
+    "baseline_rss_bytes": 250425344,
+    "baseline_tree_rss_bytes": 250425344,
+    "cgroup_memory_peak_mib": 3391.37109375,
+    "delta_peak_tree_rss_bytes": 325718016,
+    "delta_peak_tree_rss_mib": 310.62890625,
+    "end_rss_bytes": 251088896,
+    "fit_predict_seconds": 5.8488786499999605,
+    "forecast_seconds": 5.854535538000164,
+    "memory": {
+      "cgroup_available": true,
+      "cgroup_baseline_current_mib": 3367.375,
+      "cgroup_delta_peak_mib": 23.99609375,
+      "cgroup_memory_peak_bytes": 3556110336,
+      "cgroup_memory_peak_mib": 3391.37109375,
+      "cgroup_peak_reset": true,
+      "cgroup_scope": "/sys/fs/cgroup/memory/process_api/01a29045-a60a-7069-a29f-818fb9b3fd4a/claude-code-bash",
+      "cgroup_version": 1,
+      "n_processes_peak": 3,
+      "pss_available": true,
+      "pss_baseline_mib": 202.0576171875,
+      "pss_delta_peak_mib": 26.0732421875,
+      "pss_interval_seconds": 0.05,
+      "pss_peak_bytes": 239212544,
+      "pss_peak_mib": 228.130859375,
+      "pss_samples": 97,
+      "rss_max_process_peak_mib": 239.9140625,
+      "rss_per_process_at_pss_peak_mib": [
+        239.25,
+        155.113,
+        155.09
+      ],
+      "rss_sum_at_pss_peak_mib": 549.453125,
+      "rss_sum_over_pss_ratio": 2.4084997816836897,
+      "rss_sum_peak_mib": 549.453125
+    },
+    "peak_tree_rss_bytes": 576143360,
+    "peak_tree_rss_mib": 549.453125,
+    "pss_peak_mib": 228.130859375,
+    "sub_stage_diagnostic": null,
+    "throughput_series_per_sec": 15.201889103298754,
+    "timed_region_wall_seconds": 5.854701731999967,
+    "timing": {
+      "end_to_end_seconds": 5.854535538000164,
+      "engine_seconds": 5.8488786499999605,
+      "post_seconds": 0.0034590290001688118,
+      "prep_seconds": 0.002197859000034441
+    },
+    "vmhwm_bytes": 251088896,
+    "vmhwm_reset": true,
+    "warmup_declared": true,
+    "warmup_seconds": 1.348112189999938
+  },
+  "method": "sf_exact",
+  "profile": {
+    "freq": "MS",
+    "group": "TourismSmall",
+    "horizon": 12,
+    "max_series": null,
+    "min_train_len": 24,
+    "name": "tourism_small",
+    "season_length": 12,
+    "source": "hierarchical"
+  },
+  "protocol": "arima-foresight-v2",
+  "provenance": {
+    "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "packages": {
+      "bankai-auto-arima": "0.2.0a6",
+      "datasetsforecast": "1.1.0",
+      "numpy": "2.4.6",
+      "pandas": "2.3.3",
+      "statsforecast": "2.1.1"
+    },
+    "physical_cpus": 4,
+    "pid": 10647,
+    "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+    "python": "3.11.18",
+    "r_engine": null,
+    "source_hash": "479ee7876f89e725b43972a45e76e903ef6759d77934e129ec28f578e1478252",
+    "topology": {
+      "allowed_cpus": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "effective_affinity": [
+        0,
+        1
+      ],
+      "selected_cpus": [
+        0,
+        1
+      ],
+      "status": "verified"
+    }
+  },
+  "repeat": 1,
+  "schema_version": 2,
+  "series_metrics_file": "tourism_small-t2-r1-sf_exact.series.csv",
+  "status": "success",
+  "threads": 2,
+  "timestamp_utc": "2026-12-19T22:04:51.673631+00:00"
+}

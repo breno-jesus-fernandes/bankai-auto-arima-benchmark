@@ -9,13 +9,31 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.13.1"
-      - run: sudo apt-get update && sudo apt-get install -y libgomp1
+      - run: sudo apt-get update && sudo apt-get install -y libgomp1 r-base-core r-cran-forecast
       - run: uv sync --locked
       - run: uv run pytest -q
 
   container:
     runs-on: ubuntu-latest
+    env:
+      SMOKE_METHODS: bankai_exact sf_exact r_exact bankai_approx sf_approx r_approx bankai_auto sf_auto r_auto
     steps:
       - uses: actions/checkout@v4
       - run: docker build --platform linux/amd64 --build-arg VCS_REF="$GITHUB_SHA" -t bankai-arima-benchmark:ci .
-      - run: docker run --rm --platform linux/amd64 bankai-arima-benchmark:ci --datasets m3_monthly --max-series 5 --threads 2 --repeats 1 --no-strict-topology --output-dir /tmp/ci-smoke
+      - name: Containerized smoke (3 engines x 3 modes, full TourismSmall)
+        run: |
+          mkdir -p smoke && chmod 777 smoke
+          docker run --rm --platform linux/amd64 -v "$PWD/smoke:/out" bankai-arima-benchmark:ci \
+            --datasets tourism_small --methods $SMOKE_METHODS --threads 2 --repeats 1 --levels 80 95 \
+            --no-strict-topology --save-series-metrics --output-dir /out/results
+          docker run --rm --platform linux/amd64 -v "$PWD/smoke:/out" --entrypoint bankai-arima-report \
+            bankai-arima-benchmark:ci /out/results --output /out/report
+      - name: Check evidence fields (PSS, MSIS, TOST, MCB, MCS)
+        run: |
+          python3 scripts/check_smoke_evidence.py smoke/results smoke/report
+          cat smoke/report/summary.md >> "$GITHUB_STEP_SUMMARY"
+          cat smoke/report/summary.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: containerized-smoke
+          path: smoke
