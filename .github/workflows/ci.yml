@@ -9,7 +9,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.13.1"
-      - run: sudo apt-get update && sudo apt-get install -y libgomp1
+      - run: sudo apt-get update && sudo apt-get install -y libgomp1 r-base-core r-cran-forecast
       - run: uv sync --locked
       - run: uv run pytest -q
 
