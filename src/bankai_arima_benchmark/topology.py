@@ -42,7 +42,7 @@ def linux_topology(allowed: list[int], root: Path = Path("/sys/devices/system/cp
     return topology
 
 
-def configure_threads(threads: int, method: str, strict_topology: bool = True) -> dict[str, object]:
+def configure_threads(threads: int, engine: str, strict_topology: bool = True) -> dict[str, object]:
     """Set thread env vars and Linux CPU affinity BEFORE heavy numerical imports."""
     if threads < 1:
         raise ValueError("threads must be positive")
@@ -50,7 +50,7 @@ def configure_threads(threads: int, method: str, strict_topology: bool = True) -
     # Keep BLAS/OpenMP/NumExpr single-threaded to avoid nested oversubscription.
     for var in BLAS_THREAD_VARS:
         os.environ[var] = "1"
-    os.environ["RAYON_NUM_THREADS"] = str(threads if method == "bankai" else 1)
+    os.environ["RAYON_NUM_THREADS"] = str(threads if engine == "bankai" else 1)
 
     allowed = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None
     if allowed is not None:

@@ -27,6 +27,9 @@ parse_args <- function(argv) {
   out
 }
 
+# Sub-millisecond wall clock (proc.time() only resolves 1 ms).
+now <- function() as.numeric(Sys.time())
+
 args <- parse_args(commandArgs(trailingOnly = TRUE))
 required <- c("input", "output", "season-length", "horizon", "threads", "approximation")
 missing_args <- setdiff(required, names(args))
@@ -54,21 +57,21 @@ if (!(approx_mode %in% c("exact", "approx", "auto"))) {
 STEPWISE <- TRUE
 INNER_PARALLEL <- FALSE
 
-t0 <- proc.time()[["elapsed"]]
+t0 <- now()
 suppressPackageStartupMessages({
   library(forecast)
   library(parallel)
 })
-t_load <- proc.time()[["elapsed"]] - t0
+t_load <- now() - t0
 
-t0 <- proc.time()[["elapsed"]]
+t0 <- now()
 indptr_path <- paste0(args[["input"]], ".indptr")
 y_path <- paste0(args[["input"]], ".y")
 n_indptr <- file.info(indptr_path)$size / 4
 indptr <- readBin(indptr_path, what = "integer", n = n_indptr, size = 4, endian = "little")
 n_series <- length(indptr) - 1L
 y_flat <- readBin(y_path, what = "double", n = indptr[n_series + 1L], size = 8, endian = "little")
-t_read <- proc.time()[["elapsed"]] - t0
+t_read <- now() - t0
 
 n_cols <- 1L + 2L * length(levels)
 
@@ -105,22 +108,22 @@ fit_one <- function(i) {
 
 t_warmup <- 0
 if (do_warmup) {
-  t0 <- proc.time()[["elapsed"]]
+  t0 <- now()
   n_w <- max(36L, 3L * season_length)
   w <- ts(seq(10, 30, length.out = n_w) + sin(seq_len(n_w)), frequency = season_length)
   invisible(forecast(auto.arima(w, stepwise = STEPWISE, parallel = INNER_PARALLEL), h = 4))
-  t_warmup <- proc.time()[["elapsed"]] - t0
+  t_warmup <- now() - t0
 }
 
-t0 <- proc.time()[["elapsed"]]
+t0 <- now()
 if (threads > 1L) {
   results <- mclapply(seq_len(n_series), fit_one, mc.cores = threads, mc.preschedule = TRUE)
 } else {
   results <- lapply(seq_len(n_series), fit_one)
 }
-t_fit <- proc.time()[["elapsed"]] - t0
+t_fit <- now() - t0
 
-t0 <- proc.time()[["elapsed"]]
+t0 <- now()
 n_failed <- 0L
 flat <- numeric(n_series * horizon * n_cols)
 block <- horizon * n_cols
@@ -137,7 +140,7 @@ for (i in seq_len(n_series)) {
   flat[((i - 1L) * block + 1L):(i * block)] <- vals
 }
 writeBin(flat, paste0(args[["output"]], ".fc"), size = 8, endian = "little")
-t_write <- proc.time()[["elapsed"]] - t0
+t_write <- now() - t0
 
 meta <- c(
   sprintf("r_version=%s", paste(R.version$major, R.version$minor, sep = ".")),

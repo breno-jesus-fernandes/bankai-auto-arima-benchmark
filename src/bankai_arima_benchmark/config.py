@@ -8,8 +8,9 @@ import os
 from pathlib import Path
 from typing import Any
 
-PROTOCOL = "arima-foresight-v1"
-SCHEMA_VERSION = 1
+PROTOCOL = "arima-foresight-v2"
+SCHEMA_VERSION = 2
+# Legacy default pair; the full list of engine profiles lives in engines.ENGINE_PROFILES.
 METHODS = ("bankai", "statsforecast")
 
 # AMD EPYC hosts without SMT (1 thread per physical core).

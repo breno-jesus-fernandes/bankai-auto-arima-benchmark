@@ -15,6 +15,7 @@ import psutil
 
 from .config import METHODS, PROFILES, PROTOCOL, atomic_json
 from .datasets import prepare_dataset
+from .engines import DEFAULT_LEVELS, DEFAULT_NMODELS, ENGINE_PROFILES, get_engine_profile
 
 
 def _process_tree_rss_bytes(proc: psutil.Process) -> int:
@@ -49,6 +50,8 @@ def _run_isolated_trial(
     save_series_metrics: bool,
     profile_stages: bool,
     final_output: Path,
+    levels: list[float] | None = None,
+    nmodels: int = DEFAULT_NMODELS,
 ) -> dict[str, Any]:
     worker_out = work_dir / f"{dataset}-{method}-t{threads}-r{repeat}.json"
     ready_file = worker_out.with_suffix(".ready")
@@ -75,6 +78,10 @@ def _run_isolated_trial(
         "--output",
         str(worker_out),
         "--handshake",
+        "--nmodels",
+        str(nmodels),
+        "--levels",
+        *[f"{lv:g}" for lv in (DEFAULT_LEVELS if levels is None else levels)],
     ]
     if no_warmup:
         cmd.append("--no-warmup")
@@ -159,8 +166,14 @@ def _check_fail_fast(
     max_smape_delta: float,
 ) -> list[str]:
     reasons: list[str] = []
-    bk = cell_results.get("bankai")
-    sf = cell_results.get("statsforecast")
+    def _first(engine: str) -> dict[str, Any] | None:
+        for name, payload in cell_results.items():
+            if get_engine_profile(name).engine == engine:
+                return payload
+        return None
+
+    bk = _first("bankai")
+    sf = _first("statsforecast")
     if bk is None or bk.get("status") != "success":
         reasons.append("bankai failed to execute")
         return reasons
@@ -237,6 +250,8 @@ def run_benchmark(args: argparse.Namespace) -> list[dict[str, Any]]:
                             save_series_metrics=args.save_series_metrics,
                             profile_stages=args.profile_stages,
                             final_output=out_file,
+                            levels=args.levels,
+                            nmodels=args.nmodels,
                         )
                         results.append(payload)
                         cell_results[method] = payload
@@ -254,13 +269,12 @@ def run_benchmark(args: argparse.Namespace) -> list[dict[str, Any]]:
                                 f"extreme={ac['n_extreme_series']} nan={ac['n_nan_series']}",
                                 flush=True,
                             )
-                            sp = ex.get("stage_profile")
-                            if sp:
+                            tm = ex.get("timing")
+                            if tm:
                                 print(
-                                    f"     PROFILE | prep={sp['prepare_panel_s']:.3f}s ({sp['prepare_panel_pct']:.1f}%) | "
-                                    f"future_ds={sp['generate_future_ds_s']:.3f}s | "
-                                    f"rust_fit={sp['rust_fit_s']:.3f}s ({sp['rust_fit_pct']:.1f}%) | "
-                                    f"rust_pred={sp['rust_predict_s']:.3f}s | df={sp['dataframe_build_s']:.3f}s",
+                                    f"     TIMING | prep={tm['prep_seconds']:.3f}s | "
+                                    f"engine={tm['engine_seconds']:.3f}s | post={tm['post_seconds']:.3f}s | "
+                                    f"warmup={ex.get('warmup_seconds', 0.0):.3f}s (untimed)",
                                     flush=True,
                                 )
                             sd = ex.get("sub_stage_diagnostic")
@@ -284,7 +298,7 @@ def run_benchmark(args: argparse.Namespace) -> list[dict[str, Any]]:
                             if csv_file.exists():
                                 _upload_s3(args.bucket, prefix, csv_file)
 
-                    if args.fail_fast and "bankai" in cell_results and "statsforecast" in cell_results:
+                    if args.fail_fast and len(cell_results) >= 2:
                         reasons = _check_fail_fast(cell_results, args.max_smape_delta)
                         if reasons:
                             print(f"  !! FAIL-FAST TRIGGERED on {dataset} (t={threads}): {'; '.join(reasons)}", flush=True)
@@ -310,10 +324,18 @@ def run_benchmark(args: argparse.Namespace) -> list[dict[str, Any]]:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         prog="bankai-arima-bench",
-        description="Process-isolated benchmark suite for bankai-auto-arima vs statsforecast.",
+        description="Process-isolated benchmark suite for bankai-auto-arima vs statsforecast vs R forecast.",
     )
     parser.add_argument("--datasets", nargs="+", default=["m3_monthly"], choices=sorted(PROFILES))
-    parser.add_argument("--methods", nargs="+", default=list(METHODS), choices=list(METHODS))
+    parser.add_argument(
+        "--methods",
+        nargs="+",
+        default=list(METHODS),
+        choices=sorted(ENGINE_PROFILES),
+        help="Engine profiles: {bankai,sf,r}_{exact,approx,auto} or the legacy bankai/statsforecast defaults.",
+    )
+    parser.add_argument("--levels", nargs="*", type=float, default=list(DEFAULT_LEVELS), help="Prediction interval levels.")
+    parser.add_argument("--nmodels", type=int, default=DEFAULT_NMODELS, help="Stepwise model budget for every engine.")
     parser.add_argument("--threads", nargs="+", type=int, default=[4])
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--max-series", type=int, default=None)

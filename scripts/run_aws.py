@@ -13,6 +13,7 @@ from botocore.exceptions import ClientError
 
 from bankai_arima_benchmark.aws_ecs import infrastructure, task_definition
 from bankai_arima_benchmark.budget import arm_shutdown, estimate_cost_usd, reserve_budget, stop_fleet
+from bankai_arima_benchmark.engines import ENGINE_PROFILES
 from bankai_arima_benchmark.config import DEFAULT_INSTANCE, INSTANCES, METHODS, PROFILES, atomic_json
 
 CREDENTIAL_CODES = {
@@ -92,7 +93,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--experiment", default="bankai-arima-v1")
     parser.add_argument("--stack", required=True, help="CloudFormation stack name.")
     parser.add_argument("--datasets", nargs="+", default=["m3_monthly", "m4_monthly_500"], choices=sorted(PROFILES))
-    parser.add_argument("--methods", nargs="+", default=list(METHODS), choices=list(METHODS))
+    parser.add_argument("--methods", nargs="+", default=list(METHODS), choices=sorted(ENGINE_PROFILES))
     parser.add_argument("--threads", nargs="+", type=int, default=None, help="Defaults to instance physical cores.")
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--max-series", type=int, default=None)
