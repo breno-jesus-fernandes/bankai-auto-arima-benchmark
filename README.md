@@ -1,12 +1,68 @@
 # Bankai Auto ARIMA Benchmark
 
-Benchmark reproduzível, isolado por processo e containerizado (`linux/amd64`) comparando [**bankai-auto-arima**](https://github.com/breno-jesus-fernandes/bankai-auto-arima) contra o [**Nixtla StatsForecast**](https://github.com/Nixtla/statsforecast) (`AutoARIMA`) em datasets públicos de previsão de séries temporais (M3, M4, Tourism e VN1 Forecasting Competition).
+Benchmark reproduzível, isolado por processo e containerizado (`linux/amd64` e `linux/arm64`) comparando [**bankai-auto-arima**](https://github.com/breno-jesus-fernandes/bankai-auto-arima) contra o [**Nixtla StatsForecast**](https://github.com/Nixtla/statsforecast) (`AutoARIMA`) e a referência canônica em R ([`forecast::auto.arima`](https://pkg.robjhyndman.com/forecast/)) em datasets públicos de previsão de séries temporais (M3, M4, Tourism e VN1 Forecasting Competition).
 
 A metodologia segue o padrão do [bankai-boruta-benchmark](https://github.com/breno-jesus-fernandes/bankai-boruta-benchmark):
 - **Isolamento por processo:** cada `(dataset, threads, repeat, method)` roda em um processo OS limpo.
 - **Afinidade física de CPU (Linux):** lê `/sys/devices/system/cpu/cpu*/topology` e fixa 1 thread lógica por núcleo físico (SMT desligado na EC2, `ThreadsPerCore=1`), com BLAS/OpenMP/NumExpr/Numba travados em 1 thread.
-- **Memória justa (árvore de processos):** amostragem externa a cada 5 ms somando o RSS do processo pai e de todos os workers filhos (capturando o pool `n_jobs` do `statsforecast`) + `VmHWM` no Linux.
+- **Memória física real (protocolo `v2`):** `PSS` (`/proc/<pid>/smaps_rollup`) somado na árvore de processos + pico do cgroup (`memory.peak` v2 / `memory.max_usage_in_bytes` v1) + RSS por processo. A soma de RSS (protocolo `v1`, usada nas tabelas históricas abaixo) é mantida apenas por continuidade, pois conta as páginas compartilhadas uma vez por worker.
 - **Diagnóstico completo:** `sMAPE` (global, `p50`, `p95`, `p99`), `WAPE`, `Bias%`, **`VN1 Score` (`WAPE + |Bias%|`)**, `MASE`, contagem de `NaN`/explosões, win-rate série a série e profile por etapa.
+
+---
+
+## Protocolo `arima-foresight-v2` — 3 motores, memória física e inferência em painel
+
+A partir do protocolo `v2`, o runner compara **três motores** sob igualdade algorítmica explícita e mede memória e acurácia com instrumentos adequados a painéis ($N \gg h$). As tabelas da campanha `0.2.0a6` mais abaixo foram geradas no protocolo `v1` (2 motores, defaults de cada biblioteca, soma de RSS) e serão substituídas pela campanha definitiva.
+
+### Motores e perfis pareados
+
+| Perfil | Motor | `approximation` | Paralelismo |
+| --- | --- | --- | --- |
+| `bankai_exact` / `bankai_approx` / `bankai_auto` | `bankai-auto-arima` (Rust) | `False` / `True` / `None` | Rayon, processo único |
+| `sf_exact` / `sf_approx` / `sf_auto` | Nixtla `statsforecast` (Numba) | `False` / `True` / `None` | `multiprocessing` |
+| `r_exact` / `r_approx` / `r_auto` | R `forecast::auto.arima` | `FALSE` / `TRUE` / default | `parallel::mclapply` **entre séries** |
+
+- **R canônico com `stepwise = TRUE`:** o worker R nunca usa `auto.arima(parallel = TRUE)` (que desliga o `stepwise`); o paralelismo é entre séries, com `OMP_NUM_THREADS=1` e `OPENBLAS_NUM_THREADS=1`. As versões de R e `forecast` ficam em `provenance.r_engine` de cada JSON.
+- **Speedup só entre modos iguais:** `bankai_exact` é comparado a `sf_exact` e `r_exact`, nunca a `sf_approx`. Os nomes legados `bankai` e `statsforecast` preservam o default de cada biblioteca (`None` e `False`).
+- **Orçamento e intervalos:** `--nmodels` (default `94`) vale para os 3 motores e `--levels 80 95` gera os intervalos de previsão.
+- **I/O separado do ajuste:** cada trial reporta `timing.prep_seconds` (DataFrame → arrays), `timing.engine_seconds` (ajuste + previsão puros) e `timing.post_seconds` (arrays → DataFrame). `forecast_seconds` é a soma das três. Os 3 motores fazem warmup explícito fora do cronômetro (`warmup_seconds`); no R, partida do interpretador e carga do pacote também ficam fora (`timing.r_package_load_seconds`, `timing.r_process_startup_seconds`).
+
+### Memória física
+
+| Campo (`execution`) | Significado |
+| --- | --- |
+| `pss_peak_mib` | Pico de $\sum \text{PSS}$ na árvore de processos (páginas compartilhadas ponderadas por $1/k$) |
+| `cgroup_memory_peak_mib` | Marca d'água do cgroup, zerada antes da região cronometrada |
+| `memory.rss_max_process_peak_mib` | Maior RSS de um processo individual |
+| `memory.rss_sum_over_pss_ratio` | Fator de sobrecontagem da soma de RSS frente ao `PSS` |
+| `peak_tree_rss_mib` | Soma de RSS (legado `v1`) |
+
+### Métricas e inferência
+
+- **Métrica primária universal:** `MASE`. Métrica nativa por base: `sMAPE`/`OWA` em M1, M3, M4 e Tourism; `WAPE`/`RMSSE` na M5; `VN1 Score` na VN1. Testes de equivalência sobre `sMAPE` são recusados em M5 e VN1.
+- **Intervalos:** cobertura empírica, largura escalada e **`MSIS`** (Winkler Score escalado pelo naive sazonal) a 80% e 95%.
+- **`TOST` pareado sobre $\Delta\text{MASE}_s$:** não-paramétrico (Wilcoxon + Hodges–Lehmann) e paramétrico com médias aparadas de Yuen e decomposição de cauda. A margem default (`±0,05`) é **provisória** até o `PREREGISTRATION.md`.
+- **`MCB`** (Koning et al., 2005) sobre ranks de Friedman com distância crítica de Nemenyi.
+- **`MCS`** com reamostragem cross-sectional i.i.d. ($b = 1$, `bankai-fast-mcs`) ou por cluster; não há *block bootstrap* ao longo de `unique_id`. Não há Diebold–Mariano série a série.
+- **Speedups sub-segundo:** razões que envolvem execução `< 1 s` são marcadas com `*` e ficam fora das faixas de speedup.
+
+`bankai-arima-report` grava `summary.md`, `summary.csv`, `worst_series.csv` e `inference.json` (`tost_wilcoxon_p`, `mcb_ranks`, `mcs`).
+
+### Smoke local dos 3 motores (`TourismSmall` completo, 89 séries, `m=12`, 2 threads)
+
+Execução de `make smoke` em 19/12/2026 (Intel Xeon 2,30 GHz, 4 vCPUs, R 4.3.3, `forecast 8.21.1`, `bankai-auto-arima 0.2.0a6`, `statsforecast 2.1.1`). É um teste de infraestrutura: os tempos do `bankai` ficam abaixo de 1 s e não entram em faixas de speedup. Artefatos em [verification/smoke-etapa2-local/](verification/smoke-etapa2-local/summary.md).
+
+| Perfil | Tempo (s) | `PSS` (MiB) | Soma RSS (MiB) | `MASE` | `MSIS` 80 | `MSIS` 95 | Cob. 80 | Cob. 95 | `OWA` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `bankai_exact` | 0,034 | 88,6 | 124,4 | 1,1154 | 5,258 | 8,414 | 79,5% | 92,6% | 0,862 |
+| `sf_exact` | 5,855 | 228,1 | 549,5 | 1,2178 | 5,482 | 8,153 | 81,6% | 93,4% | 0,898 |
+| `r_exact` | 2,443 | 525,5 | 628,7 | 1,2244 | 5,463 | 8,018 | 82,6% | 94,5% | 0,899 |
+| `bankai_approx` | 0,023 | 88,6 | 124,6 | 1,1191 | 5,278 | 8,450 | 79,3% | 92,5% | 0,864 |
+| `sf_approx` | 5,526 | 227,9 | 549,5 | 1,2158 | 5,583 | 8,147 | 80,1% | 92,8% | 0,905 |
+| `r_approx` | 1,913 | 504,3 | 628,6 | 1,1649 | 5,288 | 7,755 | 82,5% | 94,5% | 0,866 |
+| `bankai_auto` | 0,039 | 88,7 | 124,5 | 1,1154 | 5,258 | 8,414 | 79,5% | 92,6% | 0,862 |
+| `sf_auto` | 4,982 | 227,5 | 548,4 | 1,2178 | 5,482 | 8,153 | 81,6% | 93,4% | 0,898 |
+| `r_auto` | 2,092 | 523,0 | 628,8 | 1,2244 | 5,463 | 8,018 | 82,6% | 94,5% | 0,899 |
 
 ---
 
@@ -150,7 +206,7 @@ Em todos os datasets (de 89 a 48.000 séries), o profile interno confirmou:
 uv sync --locked
 uv run pytest -q
 
-# Smoke rápido local
+# Smoke local: 3 motores x 3 modos em TourismSmall completo (requer R + pacote forecast)
 make smoke
 make report
 cat reports/smoke/summary.md

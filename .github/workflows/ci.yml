@@ -18,4 +18,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build --platform linux/amd64 --build-arg VCS_REF="$GITHUB_SHA" -t bankai-arima-benchmark:ci .
-      - run: docker run --rm --platform linux/amd64 bankai-arima-benchmark:ci --datasets m3_monthly --max-series 5 --threads 2 --repeats 1 --no-strict-topology --output-dir /tmp/ci-smoke
+      - run: docker run --rm --platform linux/amd64 bankai-arima-benchmark:ci --datasets tourism_small --max-series 5 --methods bankai_exact sf_exact r_exact --threads 2 --repeats 1 --no-strict-topology --output-dir /tmp/ci-smoke

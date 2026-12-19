@@ -1,0 +1,214 @@
+{
+  "accuracy": {
+    "coverage_80": 0.8258426966292135,
+    "coverage_95": 0.9447565543071162,
+    "coverage_error_80": 0.025842696629213457,
+    "coverage_error_95": -0.005243445692883708,
+    "equivalence_metrics": [
+      "mase",
+      "smape"
+    ],
+    "global_bias_pct": 3.541736716440076,
+    "global_mae": 535.9275231252344,
+    "global_rmse": 1340.2447973279434,
+    "global_smape": 28.993535833677548,
+    "global_vn1_score": 20.211449597563846,
+    "global_wape": 16.66971288112377,
+    "mean_mase": 1.2244447553171356,
+    "median_mase": 0.9902068572359315,
+    "msis_80": 5.462627691450061,
+    "msis_95": 8.017542926895002,
+    "n_extreme_series": 0,
+    "n_inf_series": 0,
+    "n_nan_series": 0,
+    "n_series": 89,
+    "naive2_mase": 1.3354434887263076,
+    "naive2_smape": 32.911682955218666,
+    "native_metrics": [
+      "smape",
+      "owa"
+    ],
+    "native_value": {
+      "owa": 0.8989160753915519,
+      "smape": 28.99353583367755
+    },
+    "owa": 0.8989160753915519,
+    "primary_metric": "mase",
+    "scaled_width_80": 3.9604344777932927,
+    "scaled_width_95": 6.056961848668901,
+    "series_mase": {
+      "max": 4.30742712516124,
+      "mean": 1.2244447553171356,
+      "p50": 0.9902068572359315,
+      "p90": 2.222009693274314,
+      "p95": 2.7636541779107624,
+      "p99": 3.739728734653244
+    },
+    "series_smape": {
+      "max": 88.22367716340837,
+      "mean": 28.99353583367755,
+      "p50": 21.477090221498052,
+      "p90": 57.3128199234774,
+      "p95": 63.139582226428885,
+      "p99": 77.56958655215824
+    },
+    "smape_defined": true
+  },
+  "dataset": "tourism_small",
+  "dataset_meta": {
+    "max_series_applied": null,
+    "n_series": 89,
+    "n_test_rows": 1068,
+    "n_train_rows": 2136,
+    "seed": null,
+    "test_hash": "5540f713581833bc97e748e336114dfd49b677f3abb08b91d074bc696b4f5b7a",
+    "train_hash": "52f1c0da31d8fb9d4baa72e01d2ddbe6aec2da582d25e65ffb3bee1e330308bc"
+  },
+  "engine": {
+    "approximation": false,
+    "engine": "r",
+    "levels": [
+      80.0,
+      95.0
+    ],
+    "meta": {
+      "approximation": "exact",
+      "backend": "parallel::mclapply",
+      "fit_forecast_seconds": 2.417781,
+      "forecast_version": "8.21.1",
+      "inner_parallel": false,
+      "load_seconds": 0.697104,
+      "mc_cores": 2,
+      "n_cols": 5,
+      "n_failed": 0,
+      "n_series": 89,
+      "nmodels": 94,
+      "omp_num_threads": "1",
+      "openblas_num_threads": "1",
+      "parallel_backend": "parallel::mclapply",
+      "r_version": "4.3.3",
+      "read_seconds": 0.000402,
+      "stepwise": true,
+      "warmup_seconds": 0.561885,
+      "write_seconds": 0.020615
+    },
+    "mode": "exact",
+    "name": "r_exact",
+    "nmodels": 94,
+    "stepwise": true
+  },
+  "error": null,
+  "execution": {
+    "baseline_rss_bytes": 124674048,
+    "baseline_tree_rss_bytes": 124674048,
+    "cgroup_memory_peak_mib": 3713.85546875,
+    "delta_peak_tree_rss_bytes": 534568960,
+    "delta_peak_tree_rss_mib": 509.8046875,
+    "end_rss_bytes": 128462848,
+    "fit_predict_seconds": 2.417781,
+    "forecast_seconds": 2.4434912510001623,
+    "memory": {
+      "cgroup_available": true,
+      "cgroup_baseline_current_mib": 3287.12890625,
+      "cgroup_delta_peak_mib": 426.7265625,
+      "cgroup_memory_peak_bytes": 3894259712,
+      "cgroup_memory_peak_mib": 3713.85546875,
+      "cgroup_peak_reset": true,
+      "cgroup_scope": "/sys/fs/cgroup/memory/process_api/01a29045-a60a-7069-a29f-818fb9b3fd4a/claude-code-bash",
+      "cgroup_version": 1,
+      "n_processes_peak": 4,
+      "pss_available": true,
+      "pss_baseline_mib": 84.6298828125,
+      "pss_delta_peak_mib": 440.822265625,
+      "pss_interval_seconds": 0.05,
+      "pss_peak_bytes": 550976512,
+      "pss_peak_mib": 525.4521484375,
+      "pss_samples": 69,
+      "rss_max_process_peak_mib": 178.6015625,
+      "rss_per_process_at_pss_peak_mib": [
+        178.602,
+        160.969,
+        159.426,
+        122.055
+      ],
+      "rss_sum_at_pss_peak_mib": 621.05078125,
+      "rss_sum_over_pss_ratio": 1.18193594430392,
+      "rss_sum_peak_mib": 628.703125
+    },
+    "peak_tree_rss_bytes": 659243008,
+    "peak_tree_rss_mib": 628.703125,
+    "pss_peak_mib": 525.4521484375,
+    "sub_stage_diagnostic": null,
+    "throughput_series_per_sec": 36.42329390930735,
+    "timed_region_wall_seconds": 3.894111845999987,
+    "timing": {
+      "end_to_end_seconds": 2.4434912510001623,
+      "engine_seconds": 2.417781,
+      "post_seconds": 0.023218973000077532,
+      "prep_seconds": 0.00249127800008496,
+      "r_package_load_seconds": 0.697104,
+      "r_process_startup_seconds": 0.1876570620000333,
+      "r_process_wall_seconds": 3.8854440620000332,
+      "r_warmup_seconds": 0.561885
+    },
+    "vmhwm_bytes": 128462848,
+    "vmhwm_reset": true,
+    "warmup_declared": true,
+    "warmup_seconds": 0.561885
+  },
+  "method": "r_exact",
+  "profile": {
+    "freq": "MS",
+    "group": "TourismSmall",
+    "horizon": 12,
+    "max_series": null,
+    "min_train_len": 24,
+    "name": "tourism_small",
+    "season_length": 12,
+    "source": "hierarchical"
+  },
+  "protocol": "arima-foresight-v2",
+  "provenance": {
+    "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "logical_cpus": 4,
+    "packages": {
+      "bankai-auto-arima": "0.2.0a6",
+      "datasetsforecast": "1.1.0",
+      "numpy": "2.4.6",
+      "pandas": "2.3.3",
+      "statsforecast": "2.1.1"
+    },
+    "physical_cpus": 4,
+    "pid": 10655,
+    "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+    "python": "3.11.18",
+    "r_engine": {
+      "forecast_version": "8.21.1",
+      "r_version": "4.3.3"
+    },
+    "source_hash": "479ee7876f89e725b43972a45e76e903ef6759d77934e129ec28f578e1478252",
+    "topology": {
+      "allowed_cpus": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "effective_affinity": [
+        0,
+        1
+      ],
+      "selected_cpus": [
+        0,
+        1
+      ],
+      "status": "verified"
+    }
+  },
+  "repeat": 1,
+  "schema_version": 2,
+  "series_metrics_file": "tourism_small-t2-r1-r_exact.series.csv",
+  "status": "success",
+  "threads": 2,
+  "timestamp_utc": "2026-12-19T22:04:59.630758+00:00"
+}

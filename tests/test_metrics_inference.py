@@ -397,6 +397,7 @@ def test_report_writes_inference_json_with_required_fields(tmp_path: Path) -> No
     row = df.set_index("method").loc["bankai_exact"]
     assert row["speedup_vs_sf"] == pytest.approx(5.0) and row["speedup_vs_r"] == pytest.approx(20.0)
     assert row["pss_saving_vs_sf"] == pytest.approx(9.0)
+    assert not row["speedup_sub_second"]
     assert row["msis_80"] == pytest.approx(5.0) and row["msis_95"] == pytest.approx(8.0)
     data = json.loads((out / "inference.json").read_text(encoding="utf-8"))
     cell = data["cells"][0]

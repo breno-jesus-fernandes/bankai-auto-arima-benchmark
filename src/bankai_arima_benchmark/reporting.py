@@ -18,6 +18,7 @@ from .metrics import SMAPE_SOURCES, assert_equivalence_metric_allowed, equivalen
 # Provisional equivalence margin on per-series MASE differences. The binding
 # value is fixed in PREREGISTRATION.md before the definitive campaign.
 DEFAULT_TOST_MARGIN_MASE = 0.05
+SUB_SECOND_THRESHOLD = 1.0
 
 
 def _median(values: list[float | None]) -> float | None:
@@ -265,6 +266,17 @@ def aggregate(
         # Speedups and memory ratios are always against the SAME approximation mode.
         df["speedup_vs_sf"] = [ratio(times, r, "statsforecast") for _, r in df.iterrows()]
         df["speedup_vs_r"] = [ratio(times, r, "r") for _, r in df.iterrows()]
+        # Ratios involving a run shorter than 1 s are dominated by fixed overheads and
+        # timer noise; they are flagged and must stay out of published speedup ranges.
+        def sub_second(r: pd.Series) -> bool:
+            involved = [times.get((r["dataset"], r["threads"], r["method"]))]
+            for engine in ("statsforecast", "r"):
+                ref = _matched(r["method"], engine)
+                if ref and ref != r["method"]:
+                    involved.append(times.get((r["dataset"], r["threads"], ref)))
+            return any(t is not None and t < SUB_SECOND_THRESHOLD for t in involved)
+
+        df["speedup_sub_second"] = [sub_second(r) for _, r in df.iterrows()]
         df["pss_saving_vs_sf"] = [ratio(pss, r, "statsforecast") for _, r in df.iterrows()]
         df["pss_saving_vs_r"] = [ratio(pss, r, "r") for _, r in df.iterrows()]
         df.to_csv(out / "summary.csv", index=False)
@@ -276,7 +288,8 @@ def aggregate(
         md_lines += [
             "Speedups and memory ratios compare profiles with the **same approximation mode**. "
             "`Time` is end-to-end (conversion + fit/forecast + assembly); `Fit` is the pure engine time. "
-            "`PSS` is the physical memory of the whole process tree.",
+            "`PSS` is the physical memory of the whole process tree. "
+            "Speedups marked with `*` involve a run shorter than 1 s and are excluded from speedup ranges.",
             "",
             "## Time and physical memory",
             "",
@@ -296,8 +309,8 @@ def aggregate(
                         _fmt(r["time_s"], ".3f"),
                         _fmt(r["fit_predict_s"], ".3f"),
                         _fmt(r["throughput_sps"], ".1f"),
-                        _fmt(r["speedup_vs_sf"], ".2f", "x"),
-                        _fmt(r["speedup_vs_r"], ".2f", "x"),
+                        _fmt(r["speedup_vs_sf"], ".2f", "x*" if r["speedup_sub_second"] else "x"),
+                        _fmt(r["speedup_vs_r"], ".2f", "x*" if r["speedup_sub_second"] else "x"),
                         _fmt(r["pss_peak_mib"], ".1f"),
                         _fmt(r["cgroup_memory_peak_mib"], ".1f"),
                         _fmt(r["peak_rss_mib"], ".1f"),
