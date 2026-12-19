@@ -15,6 +15,7 @@ import psutil
 
 from .config import METHODS, PROFILES, PROTOCOL, atomic_json
 from .datasets import prepare_dataset
+from .memory import CgroupPeak, PeakTracker, sample_tree
 from .engines import DEFAULT_LEVELS, DEFAULT_NMODELS, ENGINE_PROFILES, get_engine_profile
 
 
@@ -52,6 +53,7 @@ def _run_isolated_trial(
     final_output: Path,
     levels: list[float] | None = None,
     nmodels: int = DEFAULT_NMODELS,
+    pss_interval_seconds: float = 0.05,
 ) -> dict[str, Any]:
     worker_out = work_dir / f"{dataset}-{method}-t{threads}-r{repeat}.json"
     ready_file = worker_out.with_suffix(".ready")
@@ -107,10 +109,21 @@ def _run_isolated_trial(
 
         baseline_tree_rss = _process_tree_rss_bytes(ps_proc) if child.poll() is None else 0
         peak_tree_rss = baseline_tree_rss
+        # Physical memory: PSS over the tree (shared pages weighted 1/k) plus the
+        # kernel high-water mark of the cgroup, reset right before the timed region.
+        pss_tracker = PeakTracker()
+        pss_tracker.update(sample_tree(child.pid))
+        cgroup = CgroupPeak()
+        cgroup.reset()
+        cgroup_baseline = cgroup.current_bytes()
+        next_pss = time.monotonic()
         go_file.touch()
 
         while not done_file.exists() and child.poll() is None:
             peak_tree_rss = max(peak_tree_rss, _process_tree_rss_bytes(ps_proc))
+            if time.monotonic() >= next_pss:
+                pss_tracker.update(sample_tree(child.pid))
+                next_pss = time.monotonic() + pss_interval_seconds
             if time.monotonic() > deadline:
                 for sub in ps_proc.children(recursive=True):
                     sub.kill()
@@ -118,6 +131,9 @@ def _run_isolated_trial(
                 raise TimeoutError(f"Worker timed out during forecast: {dataset}/{method}")
             time.sleep(0.005)
 
+        pss_tracker.update(sample_tree(child.pid))
+        cgroup_block = cgroup.to_dict(baseline_current_bytes=cgroup_baseline)
+        cgroup.close()
         remaining = max(5.0, deadline - time.monotonic())
         child.wait(timeout=remaining)
     except Exception:
@@ -140,6 +156,11 @@ def _run_isolated_trial(
         exec_block["delta_peak_tree_rss_bytes"] = max(0, peak_tree_rss - baseline_tree_rss)
         exec_block["peak_tree_rss_mib"] = peak_tree_rss / (1024.0 * 1024.0)
         exec_block["delta_peak_tree_rss_mib"] = max(0, peak_tree_rss - baseline_tree_rss) / (1024.0 * 1024.0)
+        memory_block = {**pss_tracker.to_dict(), **cgroup_block, "pss_interval_seconds": pss_interval_seconds}
+        exec_block["memory"] = memory_block
+        # Headline physical-memory figures (the RSS sum above is kept only for continuity).
+        exec_block["pss_peak_mib"] = memory_block.get("pss_peak_mib")
+        exec_block["cgroup_memory_peak_mib"] = memory_block.get("cgroup_memory_peak_mib")
 
     if save_series_metrics and payload.get("series_metrics_file"):
         src_csv = Path(payload["series_metrics_file"])
@@ -151,6 +172,10 @@ def _run_isolated_trial(
 
     atomic_json(final_output, payload)
     return payload
+
+
+def _fmt_mib(value: float | None) -> str:
+    return f"{value:.1f} MiB" if value is not None else "n/a"
 
 
 def _upload_s3(bucket: str, prefix: str, path: Path) -> None:
@@ -252,6 +277,7 @@ def run_benchmark(args: argparse.Namespace) -> list[dict[str, Any]]:
                             final_output=out_file,
                             levels=args.levels,
                             nmodels=args.nmodels,
+                            pss_interval_seconds=args.pss_interval_ms / 1000.0,
                         )
                         results.append(payload)
                         cell_results[method] = payload
@@ -264,7 +290,7 @@ def run_benchmark(args: argparse.Namespace) -> list[dict[str, Any]]:
                             print(
                                 f"     OK | {ex['forecast_seconds']:.2f}s | "
                                 f"{ex['throughput_series_per_sec']:.1f} series/s | "
-                                f"peak RSS {ex['peak_tree_rss_mib']:.1f} MiB | "
+                                f"PSS {_fmt_mib(ex.get('pss_peak_mib'))} | RSS-sum {ex['peak_tree_rss_mib']:.1f} MiB | "
                                 f"sMAPE {smape_str} | p95={ac['series_smape']['p95']:.2f}% | "
                                 f"extreme={ac['n_extreme_series']} nan={ac['n_nan_series']}",
                                 flush=True,
@@ -344,6 +370,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--output-dir", default="results")
     parser.add_argument("--bucket", default=None)
     parser.add_argument("--experiment", default=PROTOCOL)
+    parser.add_argument(
+        "--pss-interval-ms",
+        type=float,
+        default=50.0,
+        help="Sampling period of the PSS reader (/proc/<pid>/smaps_rollup) over the process tree.",
+    )
     parser.add_argument("--timeout-seconds", type=int, default=7200)
     parser.add_argument("--no-warmup", action="store_true")
     parser.add_argument("--no-strict-topology", action="store_true")
