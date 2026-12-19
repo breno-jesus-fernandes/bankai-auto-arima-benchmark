@@ -182,6 +182,8 @@ def run_worker(args: argparse.Namespace) -> None:
             test_df=bundle.test_df,
             pred_df=pred_df,
             season_length=profile.season_length,
+            levels=levels,
+            source=profile.source,
         )
 
         series_metrics_path = None
