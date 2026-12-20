@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 dependencies = [
-    "bankai-auto-arima==0.2.0a6",
+    "bankai-auto-arima==0.2.0a7",
     "bankai-fast-mcs==0.1.0a2",
     "boto3[crt]>=1.35",
     "datasetsforecast>=1.1,<2",

@@ -30,7 +30,7 @@ jobs:
             bankai-arima-benchmark:ci /out/results --output /out/report
       - name: Check evidence fields (PSS, MSIS, TOST, MCB, MCS)
         run: |
-          python3 scripts/check_smoke_evidence.py smoke/results smoke/report
+          python3 scripts/check_smoke_evidence.py smoke/results smoke/report --expect-r 4.6.1 --expect-forecast 9.1.0
           cat smoke/report/summary.md >> "$GITHUB_STEP_SUMMARY"
           cat smoke/report/summary.md
       - uses: actions/upload-artifact@v4
