@@ -27,6 +27,8 @@ bankai-arima-bench = "bankai_arima_benchmark.runner:main"
 bankai-arima-report = "bankai_arima_benchmark.reporting:main"
 bankai-arima-plot = "bankai_arima_benchmark.plotting:main"
 bankai-arima-aws = "bankai_arima_benchmark.aws_ecs:main"
+bankai-arima-parity = "bankai_arima_benchmark.parity:main"
+bankai-arima-audit = "bankai_arima_benchmark.audit:main"
 
 [dependency-groups]
 dev = [

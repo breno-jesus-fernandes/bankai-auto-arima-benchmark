@@ -66,6 +66,27 @@ Execução de `make smoke` em 19/12/2026 (Intel Xeon 2,30 GHz, 4 vCPUs, R 4.3.3,
 
 ---
 
+## Paridade de ordem fixa e auditoria tripla (`R` × `statsforecast` × `bankai`)
+
+Dois comandos isolam o **estimador** e a **regra de diferenciação** do algoritmo de busca:
+
+```bash
+# Ordens (p,d,q)(P,D,Q)_m fixadas, com e sem constante/drift, em CSS-ML e ML puro
+uv run bankai-arima-parity --datasets tourism_small tourism_large m4_quarterly m4_monthly vn1 \
+  --n-series 40 --n-series-for vn1=10 --output-dir results/parity
+
+# ndiffs, nsdiffs e ordem escolhida pela busca stepwise exata, com o R como referência
+uv run bankai-arima-audit --datasets tourism_small tourism_large m4_quarterly m4_monthly vn1 \
+  --n-series 100 --n-series-for vn1=15 --highlight tourism_small:vic-hol --output-dir results/audit
+```
+
+- **`bankai-arima-parity`** ajusta a mesma grade nos 3 motores (`forecast::Arima`, `statsforecast.arima.Arima`, `bankai_auto_arima.fit_arima_fixed`) e reporta, par a par, $|\Delta \log L|$, $|\Delta \text{AICc}|$, $|\Delta \hat{y}|$ e $|\Delta \text{IC}_{95\%}|$ (previsões escaladas pelo MAE do naive sazonal in-sample), falhas por motor e o status do otimizador do `statsforecast`.
+- **`bankai-arima-audit`** reporta por série o resultado de `ndiffs`/`nsdiffs` e o modelo selecionado em cada motor, com a taxa de concordância com o R em `d`, `D` e na ordem completa.
+
+Resultados da execução local (R 4.3.3, `forecast 8.21.1`, `bankai-auto-arima 0.2.0a7`, `statsforecast 2.1.1`): [paridade](verification/parity-etapa3-local/summary.md) e [auditoria](verification/audit-etapa3-local/summary.md).
+
+---
+
 ## Campanha Completa — `bankai-auto-arima 0.2.0a6` vs `statsforecast 2.1.1` (17/12/2026)
 
 - **Hardware:** AWS EC2 **`c7a.8xlarge`** (`us-east-1`, **32 núcleos físicos AMD EPYC**, SMT desligado, **64 GiB RAM**), ECS sobre Amazon Linux 2023.

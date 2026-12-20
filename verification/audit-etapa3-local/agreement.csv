@@ -1,0 +1,11 @@
+dataset,engine,n_series,ndiffs_test_match,nsdiffs_test_match,d_match,D_match,d_and_D_match,full_order_match
+m4_monthly,statsforecast,100,0.99,1.0,0.99,1.0,0.99,0.54
+m4_monthly,bankai,100,1.0,1.0,1.0,1.0,1.0,0.66
+m4_quarterly,statsforecast,100,0.99,1.0,0.99,1.0,0.99,0.72
+m4_quarterly,bankai,100,1.0,1.0,1.0,1.0,1.0,0.67
+tourism_large,statsforecast,100,1.0,1.0,1.0,1.0,1.0,0.58
+tourism_large,bankai,100,1.0,1.0,1.0,1.0,1.0,0.58
+tourism_small,statsforecast,89,1.0,0.3146067415730337,1.0,1.0,1.0,0.7303370786516854
+tourism_small,bankai,89,1.0,0.3146067415730337,0.8539325842696629,0.3146067415730337,0.3146067415730337,0.29213483146067415
+vn1,statsforecast,15,1.0,1.0,1.0,1.0,1.0,0.6666666666666666
+vn1,bankai,15,1.0,1.0,1.0,1.0,1.0,0.6
