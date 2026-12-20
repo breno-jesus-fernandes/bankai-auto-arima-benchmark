@@ -148,3 +148,22 @@ def test_plot_scaling_writes_png_for_multi_repeat_runs(tmp_path: Path) -> None:
     assert res == out_png
     assert out_png.exists()
     assert out_png.stat().st_size > 10_000
+
+
+def test_m4_csv_fallback_reads_train_and_test_in_order(tmp_path: Path) -> None:
+    from bankai_arima_benchmark.datasets import _load_m4_csv
+
+    path = tmp_path / "m4" / "datasets"
+    path.mkdir(parents=True)
+    pd.DataFrame({"V1": ["Q1", "Q2"], "V2": [1.0, 10.0], "V3": [2.0, 20.0], "V4": [3.0, None]}).to_csv(
+        path / "Quarterly-train.csv", index=False
+    )
+    pd.DataFrame({"V1": ["Q1", "Q2"], "V2": [4.0, 30.0], "V3": [5.0, 40.0]}).to_csv(
+        path / "Quarterly-test.csv", index=False
+    )
+    df = _load_m4_csv(tmp_path, "Quarterly")
+    q1, q2 = df[df["unique_id"] == "Q1"], df[df["unique_id"] == "Q2"]
+    assert q1["y"].tolist() == [1.0, 2.0, 3.0, 4.0, 5.0] and q1["ds"].tolist() == [1, 2, 3, 4, 5]
+    assert q2["y"].tolist() == [10.0, 20.0, 30.0, 40.0] and q2["ds"].tolist() == [1, 2, 3, 4]
+    with pytest.raises(FileNotFoundError):
+        _load_m4_csv(tmp_path, "Monthly")

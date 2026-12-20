@@ -94,6 +94,27 @@ def _load_m1_tsf(group: str, raw_dir: Path) -> pd.DataFrame:
     )
 
 
+def _load_m4_csv(raw_dir: Path, group: str) -> pd.DataFrame:
+    """Read the official M4 train/test CSVs exactly as ``datasetsforecast.m4.M4.load`` does."""
+    path = raw_dir / "m4" / "datasets"
+    train_file, test_file = path / f"{group}-train.csv", path / f"{group}-test.csv"
+    if not (train_file.exists() and test_file.exists()):
+        raise FileNotFoundError(f"M4 {group} CSVs not found under {path}")
+
+    def read_and_melt(file: Path) -> pd.DataFrame:
+        frame = pd.read_csv(file)
+        frame.columns = ["unique_id"] + list(range(1, frame.shape[1]))
+        return pd.melt(frame, id_vars=["unique_id"], var_name="ds", value_name="y").dropna()
+
+    df_train, df_test = read_and_melt(train_file), read_and_melt(test_file)
+    len_train = df_train.groupby("unique_id").agg({"ds": "max"}).reset_index()
+    len_train.columns = ["unique_id", "len_serie"]
+    df_test = df_test.merge(len_train, on=["unique_id"])
+    df_test["ds"] = df_test["ds"] + df_test["len_serie"]
+    df_test = df_test.drop("len_serie", axis=1)
+    return pd.concat([df_train, df_test]).sort_values(["unique_id", "ds"]).reset_index(drop=True)
+
+
 def _load_raw(profile: DatasetProfile, raw_dir: Path) -> pd.DataFrame:
     raw_dir.mkdir(parents=True, exist_ok=True)
     if profile.source == "m1":
@@ -105,7 +126,12 @@ def _load_raw(profile: DatasetProfile, raw_dir: Path) -> pd.DataFrame:
     elif profile.source == "m4":
         from datasetsforecast.m4 import M4
 
-        df, *_ = M4.load(directory=str(raw_dir), group=profile.group)
+        try:
+            df, *_ = M4.load(directory=str(raw_dir), group=profile.group)
+        except Exception:
+            # M4.load also fetches the Naive2 submission archive, which this benchmark
+            # never reads. When only that download fails, use the train/test CSVs.
+            df = _load_m4_csv(raw_dir, profile.group)
         df["ds"] = df["ds"].astype(int)
     elif profile.source == "m5":
         from datasetsforecast.m5 import M5

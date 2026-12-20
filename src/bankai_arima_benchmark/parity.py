@@ -414,6 +414,10 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument("--datasets", nargs="+", required=True, choices=sorted(PROFILES))
     parser.add_argument("--n-series", type=int, default=30)
+    parser.add_argument(
+        "--n-series-for", nargs="*", default=[], metavar="DATASET=N",
+        help="Per-dataset sample size override, e.g. vn1=10 for slow high-period panels.",
+    )
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--methods", nargs="+", default=list(METHODS), choices=["CSS-ML", "ML", "CSS"])
     parser.add_argument("--engines", nargs="+", default=list(ENGINES), choices=list(ENGINES))
@@ -424,21 +428,25 @@ def main(argv: list[str] | None = None) -> None:
 
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
+    overrides = {k: int(v) for k, v in (item.split("=", 1) for item in args.n_series_for)}
+    sample_sizes = {d: overrides.get(d, args.n_series) for d in args.datasets}
     all_fits, all_pairs, r_meta = [], [], {}
     for dataset in args.datasets:
-        print(f"[parity] {dataset} ...", flush=True)
+        t0 = time.perf_counter()
+        print(f"[parity] {dataset} (n_series={sample_sizes[dataset]}) ...", flush=True)
         fits, pairs, meta = run_dataset(
-            dataset, cache_dir=args.cache_dir, work_dir=out / "_work" / dataset, n_series=args.n_series,
+            dataset, cache_dir=args.cache_dir, work_dir=out / "_work" / dataset, n_series=sample_sizes[dataset],
             seed=args.seed, methods=args.methods, engines=args.engines, threads=args.threads,
         )
         r_meta = meta or r_meta
+        print(f"[parity] {dataset} done in {time.perf_counter() - t0:.1f}s ({len(fits)} fits)", flush=True)
         if not fits.empty:
             all_fits.append(fits)
             all_pairs.append(pairs)
     fits_df, pairs_df = pd.concat(all_fits, ignore_index=True), pd.concat(all_pairs, ignore_index=True)
     meta = {
         **r_meta, "bankai": md.version("bankai-auto-arima"), "statsforecast": md.version("statsforecast"),
-        "datasets": args.datasets, "n_series": args.n_series, "seed": args.seed, "methods": args.methods, "level": LEVEL,
+        "datasets": args.datasets, "n_series": sample_sizes, "seed": args.seed, "methods": args.methods, "level": LEVEL,
     }
     fits_df.to_csv(out / "fits.csv", index=False)
     pairs_df.to_csv(out / "pairs.csv", index=False)
