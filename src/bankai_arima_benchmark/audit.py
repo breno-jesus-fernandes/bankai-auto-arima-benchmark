@@ -199,6 +199,10 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument("--datasets", nargs="+", required=True, choices=sorted(PROFILES))
     parser.add_argument("--n-series", type=int, default=None, help="Seeded sample size per dataset (default: all).")
+    parser.add_argument(
+        "--n-series-for", nargs="*", default=[], metavar="DATASET=N",
+        help="Per-dataset sample size override, e.g. vn1=20 for slow high-period panels.",
+    )
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--highlight", nargs="*", default=[], metavar="DATASET:UNIQUE_ID")
     parser.add_argument("--threads", type=int, default=max(1, (os.cpu_count() or 2) // 2))
@@ -208,16 +212,18 @@ def main(argv: list[str] | None = None) -> None:
 
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
+    overrides = {k: int(v) for k, v in (item.split("=", 1) for item in args.n_series_for)}
+    sample_sizes = {d: overrides.get(d, args.n_series) for d in args.datasets}
     tables, meta = [], {}
     for dataset in args.datasets:
-        print(f"[audit] {dataset} ...", flush=True)
+        print(f"[audit] {dataset} (n_series={sample_sizes[dataset]}) ...", flush=True)
         table, r_meta = run_audit(dataset, cache_dir=args.cache_dir, work_dir=out / "_work" / dataset,
-                                  n_series=args.n_series, seed=args.seed, threads=args.threads)
+                                  n_series=sample_sizes[dataset], seed=args.seed, threads=args.threads)
         tables.append(table)
         meta = r_meta or meta
     table = pd.concat(tables, ignore_index=True)
     meta = {**meta, "bankai": md.version("bankai-auto-arima"), "statsforecast": md.version("statsforecast"),
-            "datasets": args.datasets, "n_series": args.n_series, "seed": args.seed}
+            "datasets": args.datasets, "n_series": sample_sizes, "seed": args.seed}
     highlight: dict[str, list[str]] = {}
     for item in args.highlight:
         dataset, uid = item.split(":", 1)
