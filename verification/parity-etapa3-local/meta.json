@@ -1,0 +1,26 @@
+{
+  "bankai": "0.2.0a7",
+  "datasets": [
+    "tourism_small",
+    "tourism_large",
+    "m4_quarterly",
+    "m4_monthly",
+    "vn1"
+  ],
+  "forecast_version": "8.21.1",
+  "level": 95.0,
+  "methods": [
+    "CSS-ML",
+    "ML"
+  ],
+  "n_series": {
+    "m4_monthly": 40,
+    "m4_quarterly": 40,
+    "tourism_large": 40,
+    "tourism_small": 40,
+    "vn1": 10
+  },
+  "r_version": "4.3.3",
+  "seed": 0,
+  "statsforecast": "2.1.1"
+}
