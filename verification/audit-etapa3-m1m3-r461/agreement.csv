@@ -1,0 +1,15 @@
+dataset,engine,n_series,ndiffs_test_match,nsdiffs_test_match,d_match,D_match,d_and_D_match,full_order_match
+m1_monthly,statsforecast,100,0.99,1.0,0.99,1.0,0.99,0.62
+m1_monthly,bankai,100,1.0,1.0,1.0,1.0,1.0,0.71
+m1_quarterly,statsforecast,100,0.99,1.0,1.0,1.0,1.0,0.81
+m1_quarterly,bankai,100,1.0,1.0,1.0,1.0,1.0,0.81
+m1_yearly,statsforecast,100,0.97,1.0,0.97,1.0,0.97,0.77
+m1_yearly,bankai,100,1.0,1.0,1.0,1.0,1.0,0.88
+m3_monthly,statsforecast,100,1.0,0.99,1.0,0.99,0.99,0.55
+m3_monthly,bankai,100,1.0,1.0,1.0,1.0,1.0,0.64
+m3_quarterly,statsforecast,100,0.97,0.98,0.97,0.98,0.96,0.79
+m3_quarterly,bankai,100,1.0,0.99,0.99,0.99,0.99,0.83
+m3_yearly,statsforecast,100,0.95,1.0,0.95,1.0,0.95,0.85
+m3_yearly,bankai,100,1.0,1.0,1.0,1.0,1.0,0.96
+tourism_small,statsforecast,89,1.0,0.3146067415730337,1.0,1.0,1.0,0.7191011235955056
+tourism_small,bankai,89,1.0,1.0,1.0,1.0,1.0,0.8651685393258427
