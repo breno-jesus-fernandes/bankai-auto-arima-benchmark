@@ -1,0 +1,11 @@
+level,n_series,bankai_all555_MinT_WLS,bankai_all555_BottomUp,bankai_all555_Base,bankai_all555_MinT_OLS,sf_top_TopDown
+Overall (555),555,0.941,0.8974,0.9033,1.0578,1.0396
+Bottom (304),304,0.9836,0.8971,0.8971,1.1267,0.9896
+Level: Country (1),1,0.9752,1.6169,0.6746,0.6879,0.6663
+Level: Country/State (7),7,0.8981,1.0482,1.1968,0.9572,1.2622
+Level: Country/State/Zone (27),27,0.8855,0.9361,0.9572,0.9304,1.1884
+Level: Country/State/Zone/Region (76),76,0.8728,0.8745,0.8941,0.9137,1.0523
+Level: Country/Purpose (4),4,0.8976,1.1076,1.0221,0.9938,1.6364
+Level: Country/State/Purpose (28),28,0.8914,0.9277,0.917,1.0025,1.2091
+Level: Country/State/Zone/Purpose (108),108,0.8997,0.8727,0.8891,1.0238,1.0573
+Level: Country/State/Zone/Region/Purpose (304),304,0.9836,0.8971,0.8971,1.1267,0.9896
