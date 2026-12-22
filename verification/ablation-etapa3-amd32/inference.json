@@ -1,0 +1,1924 @@
+{
+  "cells": [
+    {
+      "alpha": 0.05,
+      "dataset": "m3_quarterly",
+      "mcb": {
+        "alpha": 0.05,
+        "best": "sf_exact",
+        "critical_distance": 0.12054695059543587,
+        "friedman_p_value": 0.5883031418842928,
+        "intervals": {
+          "bankai_exact": [
+            1.9503085352842928,
+            2.070855485879729
+          ],
+          "r_exact": [
+            1.957583667559425,
+            2.078130618154861
+          ],
+          "sf_exact": [
+            1.9112873712631286,
+            2.0318343218585646
+          ]
+        },
+        "mcb_ranks": {
+          "bankai_exact": 2.0105820105820107,
+          "r_exact": 2.017857142857143,
+          "sf_exact": 1.9715608465608465
+        },
+        "n_methods": 3,
+        "n_series": 756,
+        "not_worse_than_best": [
+          "bankai_exact",
+          "r_exact",
+          "sf_exact"
+        ]
+      },
+      "mcb_msis_95": {
+        "alpha": 0.05,
+        "best": "bankai_exact",
+        "critical_distance": 0.12054695059543587,
+        "friedman_p_value": 4.953528607900517e-06,
+        "intervals": {
+          "bankai_exact": [
+            1.7981921331678905,
+            1.9187390837633262
+          ],
+          "r_exact": [
+            1.9800704400461975,
+            2.1006173906416334
+          ],
+          "sf_exact": [
+            2.040917000892758,
+            2.1614639514881944
+          ]
+        },
+        "mcb_ranks": {
+          "bankai_exact": 1.8584656084656084,
+          "r_exact": 2.0403439153439153,
+          "sf_exact": 2.1011904761904763
+        },
+        "n_methods": 3,
+        "n_series": 756,
+        "not_worse_than_best": [
+          "bankai_exact"
+        ]
+      },
+      "mcb_ranks": {
+        "bankai_exact": 2.0105820105820107,
+        "r_exact": 2.017857142857143,
+        "sf_exact": 1.9715608465608465
+      },
+      "mcs": {
+        "alpha": 0.1,
+        "backend": "bankai-fast-mcs",
+        "block_length": 1,
+        "elimination_order": [
+          "bankai_exact",
+          "sf_exact",
+          "r_exact"
+        ],
+        "excluded": [],
+        "included": [
+          "bankai_exact",
+          "r_exact",
+          "sf_exact"
+        ],
+        "mcs_p_values": {
+          "bankai_exact": 0.705,
+          "r_exact": 1.0,
+          "sf_exact": 0.705
+        },
+        "mean_loss": {
+          "bankai_exact": 1.1910320794467812,
+          "r_exact": 1.1850505407173024,
+          "sf_exact": 1.1915661989154964
+        },
+        "n_boot": 1000,
+        "n_clusters": null,
+        "n_units": 756,
+        "resampling": "iid_series"
+      },
+      "methods": [
+        "bankai_exact",
+        "r_exact",
+        "sf_exact"
+      ],
+      "n_series_common": 756,
+      "n_series_dropped": 0,
+      "primary_metric": "mase",
+      "threads": 1,
+      "tost": [
+        {
+          "candidate": "bankai_exact",
+          "hodges_lehmann": 1.0158062169196569e-09,
+          "hodges_lehmann_ci": [
+            -3.3306690738754696e-16,
+            0.0008073227664930627
+          ],
+          "losses": 304,
+          "mean_ci": [
+            -0.018140775303153583,
+            0.017072536365722923
+          ],
+          "mean_delta": -0.0005341194687153289,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "sf_exact",
+          "tail": {
+            "abs_threshold": 1.282978604873191,
+            "max_abs_delta": -2.697866351529397,
+            "max_abs_delta_position": 539,
+            "mean_contribution_core": 0.004390457991295992,
+            "mean_contribution_tail": -0.004924577460011321,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.1907825690360967
+          },
+          "ties": 169,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 2.183868106172059e-06,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.01787748985938572,
+              "ci_low": -0.009965470125504241,
+              "equivalent": true,
+              "estimate": 0.003956009866940738,
+              "p_lower": 1.530401375235769e-10,
+              "p_upper": 3.487339746046232e-08,
+              "p_value": 3.487339746046232e-08,
+              "se": 0.008453077669988634
+            },
+            "0.05": {
+              "ci_high": 0.012316261008731972,
+              "ci_low": -0.003096494294072132,
+              "equivalent": true,
+              "estimate": 0.00460988335732992,
+              "p_lower": 4.0095976444832485e-29,
+              "p_upper": 3.1258112264026347e-21,
+              "p_value": 3.1258112264026347e-21,
+              "se": 0.004678771541668774
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 6.306250080999521e-44,
+          "wins": 283
+        },
+        {
+          "candidate": "bankai_exact",
+          "losses": 304,
+          "mean_delta": -0.06679736122782959,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "sf_exact",
+          "ties": 163,
+          "wins": 289
+        },
+        {
+          "candidate": "bankai_exact",
+          "hodges_lehmann": 2.1016521856154213e-13,
+          "hodges_lehmann_ci": [
+            -5.981881656680343e-13,
+            1.2442659269584766e-07
+          ],
+          "losses": 291,
+          "mean_ci": [
+            -0.005945338363302267,
+            0.01790841582226004
+          ],
+          "mean_delta": 0.005981538729478886,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "r_exact",
+          "tail": {
+            "abs_threshold": 0.9329068139349952,
+            "max_abs_delta": 2.191984113441241,
+            "max_abs_delta_position": 69,
+            "mean_contribution_core": 0.004646048028451672,
+            "mean_contribution_tail": 0.0013354907010272134,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.3318170952156148
+          },
+          "ties": 174,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 9.64443767584306e-10,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.012016202860541256,
+              "ci_low": -0.00324861203481212,
+              "equivalent": true,
+              "estimate": 0.004383795412864568,
+              "p_lower": 1.3758179695172967e-29,
+              "p_upper": 7.207552258551971e-22,
+              "p_value": 7.207552258551971e-22,
+              "se": 0.004634373141305633
+            },
+            "0.05": {
+              "ci_high": 0.0037118611425934617,
+              "ci_low": -0.000496196473264123,
+              "equivalent": true,
+              "estimate": 0.0016078323346646695,
+              "p_lower": 2.714584239465445e-183,
+              "p_upper": 4.067910015229805e-170,
+              "p_value": 4.067910015229805e-170,
+              "se": 0.0012774185946619811
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 1.6709024895273009e-78,
+          "wins": 291
+        },
+        {
+          "candidate": "bankai_exact",
+          "losses": 289,
+          "mean_delta": 0.06025189436097846,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "r_exact",
+          "ties": 173,
+          "wins": 294
+        },
+        {
+          "candidate": "sf_exact",
+          "hodges_lehmann": -4.854019963751455e-12,
+          "hodges_lehmann_ci": [
+            -0.0005017494479533369,
+            5.551115123125783e-16
+          ],
+          "losses": 278,
+          "mean_ci": [
+            -0.011004015175656495,
+            0.02403533157204492
+          ],
+          "mean_delta": 0.0065156581981942125,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "r_exact",
+          "tail": {
+            "abs_threshold": 1.1357988172598594,
+            "max_abs_delta": 2.986214678683015,
+            "max_abs_delta_position": 69,
+            "mean_contribution_core": -0.001237917316392321,
+            "mean_contribution_tail": 0.0077535755145865335,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.2114884129530467
+          },
+          "ties": 177,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 2.4129847406517172e-05,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.01174445644094749,
+              "ci_low": -0.01437620668056452,
+              "equivalent": true,
+              "estimate": -0.001315875119808514,
+              "p_lower": 6.76103152424413e-10,
+              "p_upper": 8.849379800513386e-11,
+              "p_value": 6.76103152424413e-10,
+              "se": 0.007930191124707083
+            },
+            "0.05": {
+              "ci_high": 0.004059872797119677,
+              "ci_low": -0.009819765252362446,
+              "equivalent": true,
+              "estimate": -0.0028799462276213844,
+              "p_lower": 4.488601091367107e-27,
+              "p_upper": 5.965838920281261e-33,
+              "p_value": 4.488601091367107e-27,
+              "se": 0.004213370954041249
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 2.9447424889529665e-47,
+          "wins": 301
+        },
+        {
+          "candidate": "sf_exact",
+          "losses": 282,
+          "mean_delta": 0.12704925558880809,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "r_exact",
+          "ties": 171,
+          "wins": 303
+        }
+      ],
+      "tost_margin": 0.05,
+      "tost_margin_status": "provisional until PREREGISTRATION.md (PLAN.md, Etapa 3.3)",
+      "tost_wilcoxon_p": {
+        "bankai_exact_vs_r_exact": 1.6709024895273009e-78,
+        "bankai_exact_vs_sf_exact": 6.306250080999521e-44,
+        "sf_exact_vs_r_exact": 2.9447424889529665e-47
+      }
+    },
+    {
+      "alpha": 0.05,
+      "dataset": "m3_quarterly",
+      "mcb": {
+        "alpha": 0.05,
+        "best": "sf_exact",
+        "critical_distance": 0.12054695059543587,
+        "friedman_p_value": 0.5883031418842928,
+        "intervals": {
+          "bankai_exact": [
+            1.9503085352842928,
+            2.070855485879729
+          ],
+          "r_exact": [
+            1.957583667559425,
+            2.078130618154861
+          ],
+          "sf_exact": [
+            1.9112873712631286,
+            2.0318343218585646
+          ]
+        },
+        "mcb_ranks": {
+          "bankai_exact": 2.0105820105820107,
+          "r_exact": 2.017857142857143,
+          "sf_exact": 1.9715608465608465
+        },
+        "n_methods": 3,
+        "n_series": 756,
+        "not_worse_than_best": [
+          "bankai_exact",
+          "r_exact",
+          "sf_exact"
+        ]
+      },
+      "mcb_msis_95": {
+        "alpha": 0.05,
+        "best": "bankai_exact",
+        "critical_distance": 0.12054695059543587,
+        "friedman_p_value": 4.953528607900517e-06,
+        "intervals": {
+          "bankai_exact": [
+            1.7981921331678905,
+            1.9187390837633262
+          ],
+          "r_exact": [
+            1.9800704400461975,
+            2.1006173906416334
+          ],
+          "sf_exact": [
+            2.040917000892758,
+            2.1614639514881944
+          ]
+        },
+        "mcb_ranks": {
+          "bankai_exact": 1.8584656084656084,
+          "r_exact": 2.0403439153439153,
+          "sf_exact": 2.1011904761904763
+        },
+        "n_methods": 3,
+        "n_series": 756,
+        "not_worse_than_best": [
+          "bankai_exact"
+        ]
+      },
+      "mcb_ranks": {
+        "bankai_exact": 2.0105820105820107,
+        "r_exact": 2.017857142857143,
+        "sf_exact": 1.9715608465608465
+      },
+      "mcs": {
+        "alpha": 0.1,
+        "backend": "bankai-fast-mcs",
+        "block_length": 1,
+        "elimination_order": [
+          "bankai_exact",
+          "sf_exact",
+          "r_exact"
+        ],
+        "excluded": [],
+        "included": [
+          "bankai_exact",
+          "r_exact",
+          "sf_exact"
+        ],
+        "mcs_p_values": {
+          "bankai_exact": 0.705,
+          "r_exact": 1.0,
+          "sf_exact": 0.705
+        },
+        "mean_loss": {
+          "bankai_exact": 1.1910320794467812,
+          "r_exact": 1.1850505407173024,
+          "sf_exact": 1.1915661989154964
+        },
+        "n_boot": 1000,
+        "n_clusters": null,
+        "n_units": 756,
+        "resampling": "iid_series"
+      },
+      "methods": [
+        "bankai_exact",
+        "r_exact",
+        "sf_exact"
+      ],
+      "n_series_common": 756,
+      "n_series_dropped": 0,
+      "primary_metric": "mase",
+      "threads": 2,
+      "tost": [
+        {
+          "candidate": "bankai_exact",
+          "hodges_lehmann": 1.0158062169196569e-09,
+          "hodges_lehmann_ci": [
+            -3.3306690738754696e-16,
+            0.0008073227664930627
+          ],
+          "losses": 304,
+          "mean_ci": [
+            -0.018140775303153583,
+            0.017072536365722923
+          ],
+          "mean_delta": -0.0005341194687153289,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "sf_exact",
+          "tail": {
+            "abs_threshold": 1.282978604873191,
+            "max_abs_delta": -2.697866351529397,
+            "max_abs_delta_position": 539,
+            "mean_contribution_core": 0.004390457991295992,
+            "mean_contribution_tail": -0.004924577460011321,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.1907825690360967
+          },
+          "ties": 169,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 2.183868106172059e-06,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.01787748985938572,
+              "ci_low": -0.009965470125504241,
+              "equivalent": true,
+              "estimate": 0.003956009866940738,
+              "p_lower": 1.530401375235769e-10,
+              "p_upper": 3.487339746046232e-08,
+              "p_value": 3.487339746046232e-08,
+              "se": 0.008453077669988634
+            },
+            "0.05": {
+              "ci_high": 0.012316261008731972,
+              "ci_low": -0.003096494294072132,
+              "equivalent": true,
+              "estimate": 0.00460988335732992,
+              "p_lower": 4.0095976444832485e-29,
+              "p_upper": 3.1258112264026347e-21,
+              "p_value": 3.1258112264026347e-21,
+              "se": 0.004678771541668774
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 6.306250080999521e-44,
+          "wins": 283
+        },
+        {
+          "candidate": "bankai_exact",
+          "losses": 304,
+          "mean_delta": -0.06679736122782959,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "sf_exact",
+          "ties": 163,
+          "wins": 289
+        },
+        {
+          "candidate": "bankai_exact",
+          "hodges_lehmann": 2.1016521856154213e-13,
+          "hodges_lehmann_ci": [
+            -5.981881656680343e-13,
+            1.2442659269584766e-07
+          ],
+          "losses": 291,
+          "mean_ci": [
+            -0.005945338363302267,
+            0.01790841582226004
+          ],
+          "mean_delta": 0.005981538729478886,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "r_exact",
+          "tail": {
+            "abs_threshold": 0.9329068139349952,
+            "max_abs_delta": 2.191984113441241,
+            "max_abs_delta_position": 69,
+            "mean_contribution_core": 0.004646048028451672,
+            "mean_contribution_tail": 0.0013354907010272134,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.3318170952156148
+          },
+          "ties": 174,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 9.64443767584306e-10,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.012016202860541256,
+              "ci_low": -0.00324861203481212,
+              "equivalent": true,
+              "estimate": 0.004383795412864568,
+              "p_lower": 1.3758179695172967e-29,
+              "p_upper": 7.207552258551971e-22,
+              "p_value": 7.207552258551971e-22,
+              "se": 0.004634373141305633
+            },
+            "0.05": {
+              "ci_high": 0.0037118611425934617,
+              "ci_low": -0.000496196473264123,
+              "equivalent": true,
+              "estimate": 0.0016078323346646695,
+              "p_lower": 2.714584239465445e-183,
+              "p_upper": 4.067910015229805e-170,
+              "p_value": 4.067910015229805e-170,
+              "se": 0.0012774185946619811
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 1.6709024895273009e-78,
+          "wins": 291
+        },
+        {
+          "candidate": "bankai_exact",
+          "losses": 289,
+          "mean_delta": 0.06025189436097846,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "r_exact",
+          "ties": 173,
+          "wins": 294
+        },
+        {
+          "candidate": "sf_exact",
+          "hodges_lehmann": -4.854019963751455e-12,
+          "hodges_lehmann_ci": [
+            -0.0005017494479533369,
+            5.551115123125783e-16
+          ],
+          "losses": 278,
+          "mean_ci": [
+            -0.011004015175656495,
+            0.02403533157204492
+          ],
+          "mean_delta": 0.0065156581981942125,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "r_exact",
+          "tail": {
+            "abs_threshold": 1.1357988172598594,
+            "max_abs_delta": 2.986214678683015,
+            "max_abs_delta_position": 69,
+            "mean_contribution_core": -0.001237917316392321,
+            "mean_contribution_tail": 0.0077535755145865335,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.2114884129530467
+          },
+          "ties": 177,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 2.4129847406517172e-05,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.01174445644094749,
+              "ci_low": -0.01437620668056452,
+              "equivalent": true,
+              "estimate": -0.001315875119808514,
+              "p_lower": 6.76103152424413e-10,
+              "p_upper": 8.849379800513386e-11,
+              "p_value": 6.76103152424413e-10,
+              "se": 0.007930191124707083
+            },
+            "0.05": {
+              "ci_high": 0.004059872797119677,
+              "ci_low": -0.009819765252362446,
+              "equivalent": true,
+              "estimate": -0.0028799462276213844,
+              "p_lower": 4.488601091367107e-27,
+              "p_upper": 5.965838920281261e-33,
+              "p_value": 4.488601091367107e-27,
+              "se": 0.004213370954041249
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 2.9447424889529665e-47,
+          "wins": 301
+        },
+        {
+          "candidate": "sf_exact",
+          "losses": 282,
+          "mean_delta": 0.12704925558880809,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "r_exact",
+          "ties": 171,
+          "wins": 303
+        }
+      ],
+      "tost_margin": 0.05,
+      "tost_margin_status": "provisional until PREREGISTRATION.md (PLAN.md, Etapa 3.3)",
+      "tost_wilcoxon_p": {
+        "bankai_exact_vs_r_exact": 1.6709024895273009e-78,
+        "bankai_exact_vs_sf_exact": 6.306250080999521e-44,
+        "sf_exact_vs_r_exact": 2.9447424889529665e-47
+      }
+    },
+    {
+      "alpha": 0.05,
+      "dataset": "m3_quarterly",
+      "mcb": {
+        "alpha": 0.05,
+        "best": "sf_exact",
+        "critical_distance": 0.12054695059543587,
+        "friedman_p_value": 0.5883031418842928,
+        "intervals": {
+          "bankai_exact": [
+            1.9503085352842928,
+            2.070855485879729
+          ],
+          "r_exact": [
+            1.957583667559425,
+            2.078130618154861
+          ],
+          "sf_exact": [
+            1.9112873712631286,
+            2.0318343218585646
+          ]
+        },
+        "mcb_ranks": {
+          "bankai_exact": 2.0105820105820107,
+          "r_exact": 2.017857142857143,
+          "sf_exact": 1.9715608465608465
+        },
+        "n_methods": 3,
+        "n_series": 756,
+        "not_worse_than_best": [
+          "bankai_exact",
+          "r_exact",
+          "sf_exact"
+        ]
+      },
+      "mcb_msis_95": {
+        "alpha": 0.05,
+        "best": "bankai_exact",
+        "critical_distance": 0.12054695059543587,
+        "friedman_p_value": 4.953528607900517e-06,
+        "intervals": {
+          "bankai_exact": [
+            1.7981921331678905,
+            1.9187390837633262
+          ],
+          "r_exact": [
+            1.9800704400461975,
+            2.1006173906416334
+          ],
+          "sf_exact": [
+            2.040917000892758,
+            2.1614639514881944
+          ]
+        },
+        "mcb_ranks": {
+          "bankai_exact": 1.8584656084656084,
+          "r_exact": 2.0403439153439153,
+          "sf_exact": 2.1011904761904763
+        },
+        "n_methods": 3,
+        "n_series": 756,
+        "not_worse_than_best": [
+          "bankai_exact"
+        ]
+      },
+      "mcb_ranks": {
+        "bankai_exact": 2.0105820105820107,
+        "r_exact": 2.017857142857143,
+        "sf_exact": 1.9715608465608465
+      },
+      "mcs": {
+        "alpha": 0.1,
+        "backend": "bankai-fast-mcs",
+        "block_length": 1,
+        "elimination_order": [
+          "bankai_exact",
+          "sf_exact",
+          "r_exact"
+        ],
+        "excluded": [],
+        "included": [
+          "bankai_exact",
+          "r_exact",
+          "sf_exact"
+        ],
+        "mcs_p_values": {
+          "bankai_exact": 0.705,
+          "r_exact": 1.0,
+          "sf_exact": 0.705
+        },
+        "mean_loss": {
+          "bankai_exact": 1.1910320794467812,
+          "r_exact": 1.1850505407173024,
+          "sf_exact": 1.1915661989154964
+        },
+        "n_boot": 1000,
+        "n_clusters": null,
+        "n_units": 756,
+        "resampling": "iid_series"
+      },
+      "methods": [
+        "bankai_exact",
+        "r_exact",
+        "sf_exact"
+      ],
+      "n_series_common": 756,
+      "n_series_dropped": 0,
+      "primary_metric": "mase",
+      "threads": 4,
+      "tost": [
+        {
+          "candidate": "bankai_exact",
+          "hodges_lehmann": 1.0158062169196569e-09,
+          "hodges_lehmann_ci": [
+            -3.3306690738754696e-16,
+            0.0008073227664930627
+          ],
+          "losses": 304,
+          "mean_ci": [
+            -0.018140775303153583,
+            0.017072536365722923
+          ],
+          "mean_delta": -0.0005341194687153289,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "sf_exact",
+          "tail": {
+            "abs_threshold": 1.282978604873191,
+            "max_abs_delta": -2.697866351529397,
+            "max_abs_delta_position": 539,
+            "mean_contribution_core": 0.004390457991295992,
+            "mean_contribution_tail": -0.004924577460011321,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.1907825690360967
+          },
+          "ties": 169,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 2.183868106172059e-06,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.01787748985938572,
+              "ci_low": -0.009965470125504241,
+              "equivalent": true,
+              "estimate": 0.003956009866940738,
+              "p_lower": 1.530401375235769e-10,
+              "p_upper": 3.487339746046232e-08,
+              "p_value": 3.487339746046232e-08,
+              "se": 0.008453077669988634
+            },
+            "0.05": {
+              "ci_high": 0.012316261008731972,
+              "ci_low": -0.003096494294072132,
+              "equivalent": true,
+              "estimate": 0.00460988335732992,
+              "p_lower": 4.0095976444832485e-29,
+              "p_upper": 3.1258112264026347e-21,
+              "p_value": 3.1258112264026347e-21,
+              "se": 0.004678771541668774
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 6.306250080999521e-44,
+          "wins": 283
+        },
+        {
+          "candidate": "bankai_exact",
+          "losses": 304,
+          "mean_delta": -0.06679736122782959,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "sf_exact",
+          "ties": 163,
+          "wins": 289
+        },
+        {
+          "candidate": "bankai_exact",
+          "hodges_lehmann": 2.1016521856154213e-13,
+          "hodges_lehmann_ci": [
+            -5.981881656680343e-13,
+            1.2442659269584766e-07
+          ],
+          "losses": 291,
+          "mean_ci": [
+            -0.005945338363302267,
+            0.01790841582226004
+          ],
+          "mean_delta": 0.005981538729478886,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "r_exact",
+          "tail": {
+            "abs_threshold": 0.9329068139349952,
+            "max_abs_delta": 2.191984113441241,
+            "max_abs_delta_position": 69,
+            "mean_contribution_core": 0.004646048028451672,
+            "mean_contribution_tail": 0.0013354907010272134,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.3318170952156148
+          },
+          "ties": 174,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 9.64443767584306e-10,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.012016202860541256,
+              "ci_low": -0.00324861203481212,
+              "equivalent": true,
+              "estimate": 0.004383795412864568,
+              "p_lower": 1.3758179695172967e-29,
+              "p_upper": 7.207552258551971e-22,
+              "p_value": 7.207552258551971e-22,
+              "se": 0.004634373141305633
+            },
+            "0.05": {
+              "ci_high": 0.0037118611425934617,
+              "ci_low": -0.000496196473264123,
+              "equivalent": true,
+              "estimate": 0.0016078323346646695,
+              "p_lower": 2.714584239465445e-183,
+              "p_upper": 4.067910015229805e-170,
+              "p_value": 4.067910015229805e-170,
+              "se": 0.0012774185946619811
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 1.6709024895273009e-78,
+          "wins": 291
+        },
+        {
+          "candidate": "bankai_exact",
+          "losses": 289,
+          "mean_delta": 0.06025189436097846,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "r_exact",
+          "ties": 173,
+          "wins": 294
+        },
+        {
+          "candidate": "sf_exact",
+          "hodges_lehmann": -4.854019963751455e-12,
+          "hodges_lehmann_ci": [
+            -0.0005017494479533369,
+            5.551115123125783e-16
+          ],
+          "losses": 278,
+          "mean_ci": [
+            -0.011004015175656495,
+            0.02403533157204492
+          ],
+          "mean_delta": 0.0065156581981942125,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "r_exact",
+          "tail": {
+            "abs_threshold": 1.1357988172598594,
+            "max_abs_delta": 2.986214678683015,
+            "max_abs_delta_position": 69,
+            "mean_contribution_core": -0.001237917316392321,
+            "mean_contribution_tail": 0.0077535755145865335,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.2114884129530467
+          },
+          "ties": 177,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 2.4129847406517172e-05,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.01174445644094749,
+              "ci_low": -0.01437620668056452,
+              "equivalent": true,
+              "estimate": -0.001315875119808514,
+              "p_lower": 6.76103152424413e-10,
+              "p_upper": 8.849379800513386e-11,
+              "p_value": 6.76103152424413e-10,
+              "se": 0.007930191124707083
+            },
+            "0.05": {
+              "ci_high": 0.004059872797119677,
+              "ci_low": -0.009819765252362446,
+              "equivalent": true,
+              "estimate": -0.0028799462276213844,
+              "p_lower": 4.488601091367107e-27,
+              "p_upper": 5.965838920281261e-33,
+              "p_value": 4.488601091367107e-27,
+              "se": 0.004213370954041249
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 2.9447424889529665e-47,
+          "wins": 301
+        },
+        {
+          "candidate": "sf_exact",
+          "losses": 282,
+          "mean_delta": 0.12704925558880809,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "r_exact",
+          "ties": 171,
+          "wins": 303
+        }
+      ],
+      "tost_margin": 0.05,
+      "tost_margin_status": "provisional until PREREGISTRATION.md (PLAN.md, Etapa 3.3)",
+      "tost_wilcoxon_p": {
+        "bankai_exact_vs_r_exact": 1.6709024895273009e-78,
+        "bankai_exact_vs_sf_exact": 6.306250080999521e-44,
+        "sf_exact_vs_r_exact": 2.9447424889529665e-47
+      }
+    },
+    {
+      "alpha": 0.05,
+      "dataset": "m3_quarterly",
+      "mcb": {
+        "alpha": 0.05,
+        "best": "sf_exact",
+        "critical_distance": 0.12054695059543587,
+        "friedman_p_value": 0.5883031418842928,
+        "intervals": {
+          "bankai_exact": [
+            1.9503085352842928,
+            2.070855485879729
+          ],
+          "r_exact": [
+            1.957583667559425,
+            2.078130618154861
+          ],
+          "sf_exact": [
+            1.9112873712631286,
+            2.0318343218585646
+          ]
+        },
+        "mcb_ranks": {
+          "bankai_exact": 2.0105820105820107,
+          "r_exact": 2.017857142857143,
+          "sf_exact": 1.9715608465608465
+        },
+        "n_methods": 3,
+        "n_series": 756,
+        "not_worse_than_best": [
+          "bankai_exact",
+          "r_exact",
+          "sf_exact"
+        ]
+      },
+      "mcb_msis_95": {
+        "alpha": 0.05,
+        "best": "bankai_exact",
+        "critical_distance": 0.12054695059543587,
+        "friedman_p_value": 4.953528607900517e-06,
+        "intervals": {
+          "bankai_exact": [
+            1.7981921331678905,
+            1.9187390837633262
+          ],
+          "r_exact": [
+            1.9800704400461975,
+            2.1006173906416334
+          ],
+          "sf_exact": [
+            2.040917000892758,
+            2.1614639514881944
+          ]
+        },
+        "mcb_ranks": {
+          "bankai_exact": 1.8584656084656084,
+          "r_exact": 2.0403439153439153,
+          "sf_exact": 2.1011904761904763
+        },
+        "n_methods": 3,
+        "n_series": 756,
+        "not_worse_than_best": [
+          "bankai_exact"
+        ]
+      },
+      "mcb_ranks": {
+        "bankai_exact": 2.0105820105820107,
+        "r_exact": 2.017857142857143,
+        "sf_exact": 1.9715608465608465
+      },
+      "mcs": {
+        "alpha": 0.1,
+        "backend": "bankai-fast-mcs",
+        "block_length": 1,
+        "elimination_order": [
+          "bankai_exact",
+          "sf_exact",
+          "r_exact"
+        ],
+        "excluded": [],
+        "included": [
+          "bankai_exact",
+          "r_exact",
+          "sf_exact"
+        ],
+        "mcs_p_values": {
+          "bankai_exact": 0.705,
+          "r_exact": 1.0,
+          "sf_exact": 0.705
+        },
+        "mean_loss": {
+          "bankai_exact": 1.1910320794467812,
+          "r_exact": 1.1850505407173024,
+          "sf_exact": 1.1915661989154964
+        },
+        "n_boot": 1000,
+        "n_clusters": null,
+        "n_units": 756,
+        "resampling": "iid_series"
+      },
+      "methods": [
+        "bankai_exact",
+        "r_exact",
+        "sf_exact"
+      ],
+      "n_series_common": 756,
+      "n_series_dropped": 0,
+      "primary_metric": "mase",
+      "threads": 8,
+      "tost": [
+        {
+          "candidate": "bankai_exact",
+          "hodges_lehmann": 1.0158062169196569e-09,
+          "hodges_lehmann_ci": [
+            -3.3306690738754696e-16,
+            0.0008073227664930627
+          ],
+          "losses": 304,
+          "mean_ci": [
+            -0.018140775303153583,
+            0.017072536365722923
+          ],
+          "mean_delta": -0.0005341194687153289,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "sf_exact",
+          "tail": {
+            "abs_threshold": 1.282978604873191,
+            "max_abs_delta": -2.697866351529397,
+            "max_abs_delta_position": 539,
+            "mean_contribution_core": 0.004390457991295992,
+            "mean_contribution_tail": -0.004924577460011321,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.1907825690360967
+          },
+          "ties": 169,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 2.183868106172059e-06,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.01787748985938572,
+              "ci_low": -0.009965470125504241,
+              "equivalent": true,
+              "estimate": 0.003956009866940738,
+              "p_lower": 1.530401375235769e-10,
+              "p_upper": 3.487339746046232e-08,
+              "p_value": 3.487339746046232e-08,
+              "se": 0.008453077669988634
+            },
+            "0.05": {
+              "ci_high": 0.012316261008731972,
+              "ci_low": -0.003096494294072132,
+              "equivalent": true,
+              "estimate": 0.00460988335732992,
+              "p_lower": 4.0095976444832485e-29,
+              "p_upper": 3.1258112264026347e-21,
+              "p_value": 3.1258112264026347e-21,
+              "se": 0.004678771541668774
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 6.306250080999521e-44,
+          "wins": 283
+        },
+        {
+          "candidate": "bankai_exact",
+          "losses": 304,
+          "mean_delta": -0.06679736122782959,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "sf_exact",
+          "ties": 163,
+          "wins": 289
+        },
+        {
+          "candidate": "bankai_exact",
+          "hodges_lehmann": 2.1016521856154213e-13,
+          "hodges_lehmann_ci": [
+            -5.981881656680343e-13,
+            1.2442659269584766e-07
+          ],
+          "losses": 291,
+          "mean_ci": [
+            -0.005945338363302267,
+            0.01790841582226004
+          ],
+          "mean_delta": 0.005981538729478886,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "r_exact",
+          "tail": {
+            "abs_threshold": 0.9329068139349952,
+            "max_abs_delta": 2.191984113441241,
+            "max_abs_delta_position": 69,
+            "mean_contribution_core": 0.004646048028451672,
+            "mean_contribution_tail": 0.0013354907010272134,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.3318170952156148
+          },
+          "ties": 174,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 9.64443767584306e-10,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.012016202860541256,
+              "ci_low": -0.00324861203481212,
+              "equivalent": true,
+              "estimate": 0.004383795412864568,
+              "p_lower": 1.3758179695172967e-29,
+              "p_upper": 7.207552258551971e-22,
+              "p_value": 7.207552258551971e-22,
+              "se": 0.004634373141305633
+            },
+            "0.05": {
+              "ci_high": 0.0037118611425934617,
+              "ci_low": -0.000496196473264123,
+              "equivalent": true,
+              "estimate": 0.0016078323346646695,
+              "p_lower": 2.714584239465445e-183,
+              "p_upper": 4.067910015229805e-170,
+              "p_value": 4.067910015229805e-170,
+              "se": 0.0012774185946619811
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 1.6709024895273009e-78,
+          "wins": 291
+        },
+        {
+          "candidate": "bankai_exact",
+          "losses": 289,
+          "mean_delta": 0.06025189436097846,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "r_exact",
+          "ties": 173,
+          "wins": 294
+        },
+        {
+          "candidate": "sf_exact",
+          "hodges_lehmann": -4.854019963751455e-12,
+          "hodges_lehmann_ci": [
+            -0.0005017494479533369,
+            5.551115123125783e-16
+          ],
+          "losses": 278,
+          "mean_ci": [
+            -0.011004015175656495,
+            0.02403533157204492
+          ],
+          "mean_delta": 0.0065156581981942125,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "r_exact",
+          "tail": {
+            "abs_threshold": 1.1357988172598594,
+            "max_abs_delta": 2.986214678683015,
+            "max_abs_delta_position": 69,
+            "mean_contribution_core": -0.001237917316392321,
+            "mean_contribution_tail": 0.0077535755145865335,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.2114884129530467
+          },
+          "ties": 177,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 2.4129847406517172e-05,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.01174445644094749,
+              "ci_low": -0.01437620668056452,
+              "equivalent": true,
+              "estimate": -0.001315875119808514,
+              "p_lower": 6.76103152424413e-10,
+              "p_upper": 8.849379800513386e-11,
+              "p_value": 6.76103152424413e-10,
+              "se": 0.007930191124707083
+            },
+            "0.05": {
+              "ci_high": 0.004059872797119677,
+              "ci_low": -0.009819765252362446,
+              "equivalent": true,
+              "estimate": -0.0028799462276213844,
+              "p_lower": 4.488601091367107e-27,
+              "p_upper": 5.965838920281261e-33,
+              "p_value": 4.488601091367107e-27,
+              "se": 0.004213370954041249
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 2.9447424889529665e-47,
+          "wins": 301
+        },
+        {
+          "candidate": "sf_exact",
+          "losses": 282,
+          "mean_delta": 0.12704925558880809,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "r_exact",
+          "ties": 171,
+          "wins": 303
+        }
+      ],
+      "tost_margin": 0.05,
+      "tost_margin_status": "provisional until PREREGISTRATION.md (PLAN.md, Etapa 3.3)",
+      "tost_wilcoxon_p": {
+        "bankai_exact_vs_r_exact": 1.6709024895273009e-78,
+        "bankai_exact_vs_sf_exact": 6.306250080999521e-44,
+        "sf_exact_vs_r_exact": 2.9447424889529665e-47
+      }
+    },
+    {
+      "alpha": 0.05,
+      "dataset": "m3_quarterly",
+      "mcb": {
+        "alpha": 0.05,
+        "best": "sf_exact",
+        "critical_distance": 0.12054695059543587,
+        "friedman_p_value": 0.5883031418842928,
+        "intervals": {
+          "bankai_exact": [
+            1.9503085352842928,
+            2.070855485879729
+          ],
+          "r_exact": [
+            1.957583667559425,
+            2.078130618154861
+          ],
+          "sf_exact": [
+            1.9112873712631286,
+            2.0318343218585646
+          ]
+        },
+        "mcb_ranks": {
+          "bankai_exact": 2.0105820105820107,
+          "r_exact": 2.017857142857143,
+          "sf_exact": 1.9715608465608465
+        },
+        "n_methods": 3,
+        "n_series": 756,
+        "not_worse_than_best": [
+          "bankai_exact",
+          "r_exact",
+          "sf_exact"
+        ]
+      },
+      "mcb_msis_95": {
+        "alpha": 0.05,
+        "best": "bankai_exact",
+        "critical_distance": 0.12054695059543587,
+        "friedman_p_value": 4.953528607900517e-06,
+        "intervals": {
+          "bankai_exact": [
+            1.7981921331678905,
+            1.9187390837633262
+          ],
+          "r_exact": [
+            1.9800704400461975,
+            2.1006173906416334
+          ],
+          "sf_exact": [
+            2.040917000892758,
+            2.1614639514881944
+          ]
+        },
+        "mcb_ranks": {
+          "bankai_exact": 1.8584656084656084,
+          "r_exact": 2.0403439153439153,
+          "sf_exact": 2.1011904761904763
+        },
+        "n_methods": 3,
+        "n_series": 756,
+        "not_worse_than_best": [
+          "bankai_exact"
+        ]
+      },
+      "mcb_ranks": {
+        "bankai_exact": 2.0105820105820107,
+        "r_exact": 2.017857142857143,
+        "sf_exact": 1.9715608465608465
+      },
+      "mcs": {
+        "alpha": 0.1,
+        "backend": "bankai-fast-mcs",
+        "block_length": 1,
+        "elimination_order": [
+          "bankai_exact",
+          "sf_exact",
+          "r_exact"
+        ],
+        "excluded": [],
+        "included": [
+          "bankai_exact",
+          "r_exact",
+          "sf_exact"
+        ],
+        "mcs_p_values": {
+          "bankai_exact": 0.705,
+          "r_exact": 1.0,
+          "sf_exact": 0.705
+        },
+        "mean_loss": {
+          "bankai_exact": 1.1910320794467812,
+          "r_exact": 1.1850505407173024,
+          "sf_exact": 1.1915661989154964
+        },
+        "n_boot": 1000,
+        "n_clusters": null,
+        "n_units": 756,
+        "resampling": "iid_series"
+      },
+      "methods": [
+        "bankai_exact",
+        "r_exact",
+        "sf_exact"
+      ],
+      "n_series_common": 756,
+      "n_series_dropped": 0,
+      "primary_metric": "mase",
+      "threads": 16,
+      "tost": [
+        {
+          "candidate": "bankai_exact",
+          "hodges_lehmann": 1.0158062169196569e-09,
+          "hodges_lehmann_ci": [
+            -3.3306690738754696e-16,
+            0.0008073227664930627
+          ],
+          "losses": 304,
+          "mean_ci": [
+            -0.018140775303153583,
+            0.017072536365722923
+          ],
+          "mean_delta": -0.0005341194687153289,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "sf_exact",
+          "tail": {
+            "abs_threshold": 1.282978604873191,
+            "max_abs_delta": -2.697866351529397,
+            "max_abs_delta_position": 539,
+            "mean_contribution_core": 0.004390457991295992,
+            "mean_contribution_tail": -0.004924577460011321,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.1907825690360967
+          },
+          "ties": 169,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 2.183868106172059e-06,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.01787748985938572,
+              "ci_low": -0.009965470125504241,
+              "equivalent": true,
+              "estimate": 0.003956009866940738,
+              "p_lower": 1.530401375235769e-10,
+              "p_upper": 3.487339746046232e-08,
+              "p_value": 3.487339746046232e-08,
+              "se": 0.008453077669988634
+            },
+            "0.05": {
+              "ci_high": 0.012316261008731972,
+              "ci_low": -0.003096494294072132,
+              "equivalent": true,
+              "estimate": 0.00460988335732992,
+              "p_lower": 4.0095976444832485e-29,
+              "p_upper": 3.1258112264026347e-21,
+              "p_value": 3.1258112264026347e-21,
+              "se": 0.004678771541668774
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 6.306250080999521e-44,
+          "wins": 283
+        },
+        {
+          "candidate": "bankai_exact",
+          "losses": 304,
+          "mean_delta": -0.06679736122782959,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "sf_exact",
+          "ties": 163,
+          "wins": 289
+        },
+        {
+          "candidate": "bankai_exact",
+          "hodges_lehmann": 2.1016521856154213e-13,
+          "hodges_lehmann_ci": [
+            -5.981881656680343e-13,
+            1.2442659269584766e-07
+          ],
+          "losses": 291,
+          "mean_ci": [
+            -0.005945338363302267,
+            0.01790841582226004
+          ],
+          "mean_delta": 0.005981538729478886,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "r_exact",
+          "tail": {
+            "abs_threshold": 0.9329068139349952,
+            "max_abs_delta": 2.191984113441241,
+            "max_abs_delta_position": 69,
+            "mean_contribution_core": 0.004646048028451672,
+            "mean_contribution_tail": 0.0013354907010272134,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.3318170952156148
+          },
+          "ties": 174,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 9.64443767584306e-10,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.012016202860541256,
+              "ci_low": -0.00324861203481212,
+              "equivalent": true,
+              "estimate": 0.004383795412864568,
+              "p_lower": 1.3758179695172967e-29,
+              "p_upper": 7.207552258551971e-22,
+              "p_value": 7.207552258551971e-22,
+              "se": 0.004634373141305633
+            },
+            "0.05": {
+              "ci_high": 0.0037118611425934617,
+              "ci_low": -0.000496196473264123,
+              "equivalent": true,
+              "estimate": 0.0016078323346646695,
+              "p_lower": 2.714584239465445e-183,
+              "p_upper": 4.067910015229805e-170,
+              "p_value": 4.067910015229805e-170,
+              "se": 0.0012774185946619811
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 1.6709024895273009e-78,
+          "wins": 291
+        },
+        {
+          "candidate": "bankai_exact",
+          "losses": 289,
+          "mean_delta": 0.06025189436097846,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "r_exact",
+          "ties": 173,
+          "wins": 294
+        },
+        {
+          "candidate": "sf_exact",
+          "hodges_lehmann": -4.854019963751455e-12,
+          "hodges_lehmann_ci": [
+            -0.0005017494479533369,
+            5.551115123125783e-16
+          ],
+          "losses": 278,
+          "mean_ci": [
+            -0.011004015175656495,
+            0.02403533157204492
+          ],
+          "mean_delta": 0.0065156581981942125,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "r_exact",
+          "tail": {
+            "abs_threshold": 1.1357988172598594,
+            "max_abs_delta": 2.986214678683015,
+            "max_abs_delta_position": 69,
+            "mean_contribution_core": -0.001237917316392321,
+            "mean_contribution_tail": 0.0077535755145865335,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.2114884129530467
+          },
+          "ties": 177,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 2.4129847406517172e-05,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.01174445644094749,
+              "ci_low": -0.01437620668056452,
+              "equivalent": true,
+              "estimate": -0.001315875119808514,
+              "p_lower": 6.76103152424413e-10,
+              "p_upper": 8.849379800513386e-11,
+              "p_value": 6.76103152424413e-10,
+              "se": 0.007930191124707083
+            },
+            "0.05": {
+              "ci_high": 0.004059872797119677,
+              "ci_low": -0.009819765252362446,
+              "equivalent": true,
+              "estimate": -0.0028799462276213844,
+              "p_lower": 4.488601091367107e-27,
+              "p_upper": 5.965838920281261e-33,
+              "p_value": 4.488601091367107e-27,
+              "se": 0.004213370954041249
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 2.9447424889529665e-47,
+          "wins": 301
+        },
+        {
+          "candidate": "sf_exact",
+          "losses": 282,
+          "mean_delta": 0.12704925558880809,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "r_exact",
+          "ties": 171,
+          "wins": 303
+        }
+      ],
+      "tost_margin": 0.05,
+      "tost_margin_status": "provisional until PREREGISTRATION.md (PLAN.md, Etapa 3.3)",
+      "tost_wilcoxon_p": {
+        "bankai_exact_vs_r_exact": 1.6709024895273009e-78,
+        "bankai_exact_vs_sf_exact": 6.306250080999521e-44,
+        "sf_exact_vs_r_exact": 2.9447424889529665e-47
+      }
+    },
+    {
+      "alpha": 0.05,
+      "dataset": "m3_quarterly",
+      "mcb": {
+        "alpha": 0.05,
+        "best": "sf_exact",
+        "critical_distance": 0.12054695059543587,
+        "friedman_p_value": 0.5883031418842928,
+        "intervals": {
+          "bankai_exact": [
+            1.9503085352842928,
+            2.070855485879729
+          ],
+          "r_exact": [
+            1.957583667559425,
+            2.078130618154861
+          ],
+          "sf_exact": [
+            1.9112873712631286,
+            2.0318343218585646
+          ]
+        },
+        "mcb_ranks": {
+          "bankai_exact": 2.0105820105820107,
+          "r_exact": 2.017857142857143,
+          "sf_exact": 1.9715608465608465
+        },
+        "n_methods": 3,
+        "n_series": 756,
+        "not_worse_than_best": [
+          "bankai_exact",
+          "r_exact",
+          "sf_exact"
+        ]
+      },
+      "mcb_msis_95": {
+        "alpha": 0.05,
+        "best": "bankai_exact",
+        "critical_distance": 0.12054695059543587,
+        "friedman_p_value": 4.953528607900517e-06,
+        "intervals": {
+          "bankai_exact": [
+            1.7981921331678905,
+            1.9187390837633262
+          ],
+          "r_exact": [
+            1.9800704400461975,
+            2.1006173906416334
+          ],
+          "sf_exact": [
+            2.040917000892758,
+            2.1614639514881944
+          ]
+        },
+        "mcb_ranks": {
+          "bankai_exact": 1.8584656084656084,
+          "r_exact": 2.0403439153439153,
+          "sf_exact": 2.1011904761904763
+        },
+        "n_methods": 3,
+        "n_series": 756,
+        "not_worse_than_best": [
+          "bankai_exact"
+        ]
+      },
+      "mcb_ranks": {
+        "bankai_exact": 2.0105820105820107,
+        "r_exact": 2.017857142857143,
+        "sf_exact": 1.9715608465608465
+      },
+      "mcs": {
+        "alpha": 0.1,
+        "backend": "bankai-fast-mcs",
+        "block_length": 1,
+        "elimination_order": [
+          "bankai_exact",
+          "sf_exact",
+          "r_exact"
+        ],
+        "excluded": [],
+        "included": [
+          "bankai_exact",
+          "r_exact",
+          "sf_exact"
+        ],
+        "mcs_p_values": {
+          "bankai_exact": 0.705,
+          "r_exact": 1.0,
+          "sf_exact": 0.705
+        },
+        "mean_loss": {
+          "bankai_exact": 1.1910320794467812,
+          "r_exact": 1.1850505407173024,
+          "sf_exact": 1.1915661989154964
+        },
+        "n_boot": 1000,
+        "n_clusters": null,
+        "n_units": 756,
+        "resampling": "iid_series"
+      },
+      "methods": [
+        "bankai_exact",
+        "r_exact",
+        "sf_exact"
+      ],
+      "n_series_common": 756,
+      "n_series_dropped": 0,
+      "primary_metric": "mase",
+      "threads": 32,
+      "tost": [
+        {
+          "candidate": "bankai_exact",
+          "hodges_lehmann": 1.0158062169196569e-09,
+          "hodges_lehmann_ci": [
+            -3.3306690738754696e-16,
+            0.0008073227664930627
+          ],
+          "losses": 304,
+          "mean_ci": [
+            -0.018140775303153583,
+            0.017072536365722923
+          ],
+          "mean_delta": -0.0005341194687153289,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "sf_exact",
+          "tail": {
+            "abs_threshold": 1.282978604873191,
+            "max_abs_delta": -2.697866351529397,
+            "max_abs_delta_position": 539,
+            "mean_contribution_core": 0.004390457991295992,
+            "mean_contribution_tail": -0.004924577460011321,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.1907825690360967
+          },
+          "ties": 169,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 2.183868106172059e-06,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.01787748985938572,
+              "ci_low": -0.009965470125504241,
+              "equivalent": true,
+              "estimate": 0.003956009866940738,
+              "p_lower": 1.530401375235769e-10,
+              "p_upper": 3.487339746046232e-08,
+              "p_value": 3.487339746046232e-08,
+              "se": 0.008453077669988634
+            },
+            "0.05": {
+              "ci_high": 0.012316261008731972,
+              "ci_low": -0.003096494294072132,
+              "equivalent": true,
+              "estimate": 0.00460988335732992,
+              "p_lower": 4.0095976444832485e-29,
+              "p_upper": 3.1258112264026347e-21,
+              "p_value": 3.1258112264026347e-21,
+              "se": 0.004678771541668774
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 6.306250080999521e-44,
+          "wins": 283
+        },
+        {
+          "candidate": "bankai_exact",
+          "losses": 304,
+          "mean_delta": -0.06679736122782959,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "sf_exact",
+          "ties": 163,
+          "wins": 289
+        },
+        {
+          "candidate": "bankai_exact",
+          "hodges_lehmann": 2.1016521856154213e-13,
+          "hodges_lehmann_ci": [
+            -5.981881656680343e-13,
+            1.2442659269584766e-07
+          ],
+          "losses": 291,
+          "mean_ci": [
+            -0.005945338363302267,
+            0.01790841582226004
+          ],
+          "mean_delta": 0.005981538729478886,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "r_exact",
+          "tail": {
+            "abs_threshold": 0.9329068139349952,
+            "max_abs_delta": 2.191984113441241,
+            "max_abs_delta_position": 69,
+            "mean_contribution_core": 0.004646048028451672,
+            "mean_contribution_tail": 0.0013354907010272134,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.3318170952156148
+          },
+          "ties": 174,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 9.64443767584306e-10,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.012016202860541256,
+              "ci_low": -0.00324861203481212,
+              "equivalent": true,
+              "estimate": 0.004383795412864568,
+              "p_lower": 1.3758179695172967e-29,
+              "p_upper": 7.207552258551971e-22,
+              "p_value": 7.207552258551971e-22,
+              "se": 0.004634373141305633
+            },
+            "0.05": {
+              "ci_high": 0.0037118611425934617,
+              "ci_low": -0.000496196473264123,
+              "equivalent": true,
+              "estimate": 0.0016078323346646695,
+              "p_lower": 2.714584239465445e-183,
+              "p_upper": 4.067910015229805e-170,
+              "p_value": 4.067910015229805e-170,
+              "se": 0.0012774185946619811
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 1.6709024895273009e-78,
+          "wins": 291
+        },
+        {
+          "candidate": "bankai_exact",
+          "losses": 289,
+          "mean_delta": 0.06025189436097846,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "r_exact",
+          "ties": 173,
+          "wins": 294
+        },
+        {
+          "candidate": "sf_exact",
+          "hodges_lehmann": -4.854019963751455e-12,
+          "hodges_lehmann_ci": [
+            -0.0005017494479533369,
+            5.551115123125783e-16
+          ],
+          "losses": 278,
+          "mean_ci": [
+            -0.011004015175656495,
+            0.02403533157204492
+          ],
+          "mean_delta": 0.0065156581981942125,
+          "median_delta": 0.0,
+          "metric": "mase",
+          "n": 756,
+          "reference": "r_exact",
+          "tail": {
+            "abs_threshold": 1.1357988172598594,
+            "max_abs_delta": 2.986214678683015,
+            "max_abs_delta_position": 69,
+            "mean_contribution_core": -0.001237917316392321,
+            "mean_contribution_tail": 0.0077535755145865335,
+            "n_tail": 8,
+            "quantile": 0.99,
+            "share_of_abs_sum_tail": 0.2114884129530467
+          },
+          "ties": 177,
+          "tost_mean_equivalent": true,
+          "tost_mean_p": 2.4129847406517172e-05,
+          "tost_trimmed": {
+            "0.01": {
+              "ci_high": 0.01174445644094749,
+              "ci_low": -0.01437620668056452,
+              "equivalent": true,
+              "estimate": -0.001315875119808514,
+              "p_lower": 6.76103152424413e-10,
+              "p_upper": 8.849379800513386e-11,
+              "p_value": 6.76103152424413e-10,
+              "se": 0.007930191124707083
+            },
+            "0.05": {
+              "ci_high": 0.004059872797119677,
+              "ci_low": -0.009819765252362446,
+              "equivalent": true,
+              "estimate": -0.0028799462276213844,
+              "p_lower": 4.488601091367107e-27,
+              "p_upper": 5.965838920281261e-33,
+              "p_value": 4.488601091367107e-27,
+              "se": 0.004213370954041249
+            }
+          },
+          "tost_wilcoxon_equivalent": true,
+          "tost_wilcoxon_p": 2.9447424889529665e-47,
+          "wins": 301
+        },
+        {
+          "candidate": "sf_exact",
+          "losses": 282,
+          "mean_delta": 0.12704925558880809,
+          "median_delta": 0.0,
+          "metric": "smape",
+          "n": 756,
+          "reference": "r_exact",
+          "ties": 171,
+          "wins": 303
+        }
+      ],
+      "tost_margin": 0.05,
+      "tost_margin_status": "provisional until PREREGISTRATION.md (PLAN.md, Etapa 3.3)",
+      "tost_wilcoxon_p": {
+        "bankai_exact_vs_r_exact": 1.6709024895273009e-78,
+        "bankai_exact_vs_sf_exact": 6.306250080999521e-44,
+        "sf_exact_vs_r_exact": 2.9447424889529665e-47
+      }
+    }
+  ]
+}

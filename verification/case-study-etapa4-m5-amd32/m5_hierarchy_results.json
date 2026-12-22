@@ -1,0 +1,144 @@
+{
+  "total_nodes": 42840,
+  "threads": 32,
+  "bankai_all_42840_time_s": 564.939,
+  "sf_top_154_time_s": 68.127,
+  "avg_level_mase_bankai_bu": 1.2494,
+  "avg_level_mase_sf_td": 0.9792,
+  "avg_level_rmsse_bankai_bu": 0.8722,
+  "avg_level_rmsse_sf_td": 0.7318,
+  "levels": [
+    {
+      "level": "L1_Total",
+      "n_series": 1,
+      "bankai_base_mase": 0.8878,
+      "bankai_bu_mase": 1.3106,
+      "sf_td_mase": 0.6955,
+      "bankai_bu_wape": 9.58,
+      "sf_td_wape": 5.08,
+      "bankai_bu_rmsse": 0.789,
+      "sf_td_rmsse": 0.4412
+    },
+    {
+      "level": "L2_State",
+      "n_series": 3,
+      "bankai_base_mase": 0.8058,
+      "bankai_bu_mase": 1.1949,
+      "sf_td_mase": 0.7417,
+      "bankai_bu_wape": 10.25,
+      "sf_td_wape": 6.39,
+      "bankai_bu_rmsse": 0.8176,
+      "sf_td_rmsse": 0.5444
+    },
+    {
+      "level": "L3_Store",
+      "n_series": 10,
+      "bankai_base_mase": 0.8445,
+      "bankai_bu_mase": 1.2298,
+      "sf_td_mase": 0.7614,
+      "bankai_bu_wape": 11.29,
+      "sf_td_wape": 7.45,
+      "bankai_bu_rmsse": 0.826,
+      "sf_td_rmsse": 0.593
+    },
+    {
+      "level": "L4_Category",
+      "n_series": 3,
+      "bankai_base_mase": 0.7813,
+      "bankai_bu_mase": 1.2571,
+      "sf_td_mase": 0.7892,
+      "bankai_bu_wape": 9.84,
+      "sf_td_wape": 5.95,
+      "bankai_bu_rmsse": 0.7807,
+      "sf_td_rmsse": 0.5368
+    },
+    {
+      "level": "L5_Dept",
+      "n_series": 7,
+      "bankai_base_mase": 1.1799,
+      "bankai_bu_mase": 1.1538,
+      "sf_td_mase": 0.8576,
+      "bankai_bu_wape": 10.72,
+      "sf_td_wape": 6.67,
+      "bankai_bu_rmsse": 0.848,
+      "sf_td_rmsse": 0.7168
+    },
+    {
+      "level": "L6_State_Cat",
+      "n_series": 9,
+      "bankai_base_mase": 0.8547,
+      "bankai_bu_mase": 1.1878,
+      "sf_td_mase": 0.8291,
+      "bankai_bu_wape": 11.37,
+      "sf_td_wape": 7.72,
+      "bankai_bu_rmsse": 0.8324,
+      "sf_td_rmsse": 0.6538
+    },
+    {
+      "level": "L7_State_Dept",
+      "n_series": 21,
+      "bankai_base_mase": 1.1711,
+      "bankai_bu_mase": 1.1319,
+      "sf_td_mase": 0.8963,
+      "bankai_bu_wape": 12.59,
+      "sf_td_wape": 8.88,
+      "bankai_bu_rmsse": 0.8986,
+      "sf_td_rmsse": 0.7905
+    },
+    {
+      "level": "L8_Store_Cat",
+      "n_series": 30,
+      "bankai_base_mase": 0.9206,
+      "bankai_bu_mase": 1.1158,
+      "sf_td_mase": 0.8469,
+      "bankai_bu_wape": 12.68,
+      "sf_td_wape": 9.46,
+      "bankai_bu_rmsse": 0.8305,
+      "sf_td_rmsse": 0.6915
+    },
+    {
+      "level": "L9_Store_Dept",
+      "n_series": 70,
+      "bankai_base_mase": 1.1376,
+      "bankai_bu_mase": 1.1015,
+      "sf_td_mase": 0.9373,
+      "bankai_bu_wape": 14.5,
+      "sf_td_wape": 11.3,
+      "bankai_bu_rmsse": 0.9117,
+      "sf_td_rmsse": 0.8322
+    },
+    {
+      "level": "L10_Item",
+      "n_series": 3049,
+      "bankai_base_mase": 1.4509,
+      "bankai_bu_mase": 1.3149,
+      "sf_td_mase": 1.3805,
+      "bankai_bu_wape": 36.55,
+      "sf_td_wape": 38.77,
+      "bankai_bu_rmsse": 1.0225,
+      "sf_td_rmsse": 1.0613
+    },
+    {
+      "level": "L11_Item_State",
+      "n_series": 9147,
+      "bankai_base_mase": 1.4188,
+      "bankai_bu_mase": 1.3643,
+      "sf_td_mase": 1.3858,
+      "bankai_bu_wape": 52.21,
+      "sf_td_wape": 53.03,
+      "bankai_bu_rmsse": 0.9685,
+      "sf_td_rmsse": 0.9806
+    },
+    {
+      "level": "L12_Bottom",
+      "n_series": 30490,
+      "bankai_base_mase": 1.6302,
+      "bankai_bu_mase": 1.6302,
+      "sf_td_mase": 1.629,
+      "bankai_bu_wape": 80.17,
+      "sf_td_wape": 79.73,
+      "bankai_bu_rmsse": 0.9408,
+      "sf_td_rmsse": 0.9392
+    }
+  ]
+}
