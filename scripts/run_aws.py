@@ -96,6 +96,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--methods", nargs="+", default=list(METHODS), choices=sorted(ENGINE_PROFILES))
     parser.add_argument("--threads", nargs="+", type=int, default=None, help="Defaults to instance physical cores.")
     parser.add_argument("--repeats", type=int, default=1)
+    parser.add_argument("--levels", nargs="*", type=float, default=None, help="Optional prediction interval levels (e.g. 80 95).")
+    parser.add_argument("--entrypoint", default=None, help="Optional container entrypoint override (e.g. bankai-arima-m5-hierarchy).")
     parser.add_argument("--max-series", type=int, default=None)
     parser.add_argument("--hours", type=int, default=1, help="Max runtime before AWS auto-shutdown.")
     parser.add_argument("--timeout-seconds", type=int, default=None, help="Per-trial timeout passed to container.")
@@ -140,34 +142,50 @@ def main(argv: list[str] | None = None) -> None:
     deadline = arm_shutdown(asg, outputs["Fleet"], duration_seconds=args.hours * 3600)
     print(f"Auto-shutdown armed on {outputs['Fleet']} for {deadline.isoformat()}", flush=True)
 
-    command = [
-        "--datasets",
-        *args.datasets,
-        "--methods",
-        *args.methods,
-        "--threads",
-        *map(str, threads),
-        "--repeats",
-        str(args.repeats),
-        "--bucket",
-        args.bucket,
-        "--experiment",
-        args.experiment,
-        "--output-dir",
-        "/tmp/results",
-        "--cache-dir",
-        "/tmp/cache",
-    ]
-    if args.max_series is not None:
-        command.extend(["--max-series", str(args.max_series)])
-    if args.timeout_seconds is not None:
-        command.extend(["--timeout-seconds", str(args.timeout_seconds)])
-    if args.save_series_metrics:
-        command.append("--save-series-metrics")
-    if args.profile_stages:
-        command.append("--profile-stages")
-    if args.fail_fast:
-        command.extend(["--fail-fast", "--max-smape-delta", str(args.max_smape_delta)])
+    if args.entrypoint == "bankai-arima-m5-hierarchy":
+        command = [
+            "--threads",
+            str(threads[0]),
+            "--bucket",
+            args.bucket,
+            "--experiment",
+            args.experiment,
+            "--output-dir",
+            "/tmp/results",
+            "--cache-dir",
+            "/tmp/cache",
+        ]
+    else:
+        command = [
+            "--datasets",
+            *args.datasets,
+            "--methods",
+            *args.methods,
+            "--threads",
+            *map(str, threads),
+            "--repeats",
+            str(args.repeats),
+            "--bucket",
+            args.bucket,
+            "--experiment",
+            args.experiment,
+            "--output-dir",
+            "/tmp/results",
+            "--cache-dir",
+            "/tmp/cache",
+        ]
+        if args.levels is not None:
+            command.extend(["--levels", *[f"{lv:g}" for lv in args.levels]])
+        if args.max_series is not None:
+            command.extend(["--max-series", str(args.max_series)])
+        if args.timeout_seconds is not None:
+            command.extend(["--timeout-seconds", str(args.timeout_seconds)])
+        if args.save_series_metrics:
+            command.append("--save-series-metrics")
+        if args.profile_stages:
+            command.append("--profile-stages")
+        if args.fail_fast:
+            command.extend(["--fail-fast", "--max-smape-delta", str(args.max_smape_delta)])
 
     td = task_definition(
         experiment=args.experiment,
@@ -177,6 +195,8 @@ def main(argv: list[str] | None = None) -> None:
         command=command,
         instance=args.instance,
     )
+    if args.entrypoint:
+        td["containerDefinitions"][0]["entryPoint"] = [args.entrypoint]
     td_arn = ecs.register_task_definition(**td)["taskDefinition"]["taskDefinitionArn"]
 
     state = {
