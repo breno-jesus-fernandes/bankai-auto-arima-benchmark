@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 dependencies = [
-    "bankai-auto-arima==0.2.0a7",
+    "bankai-auto-arima==1.0.0",
     "bankai-fast-mcs==0.1.0a2",
     "boto3[crt]>=1.35",
     "datasetsforecast>=1.1,<2",
@@ -30,6 +30,8 @@ bankai-arima-aws = "bankai_arima_benchmark.aws_ecs:main"
 bankai-arima-parity = "bankai_arima_benchmark.parity:main"
 bankai-arima-audit = "bankai_arima_benchmark.audit:main"
 bankai-arima-m5-hierarchy = "bankai_arima_benchmark.m5_hierarchy:main"
+bankai-arima-edge-cases = "bankai_arima_benchmark.edge_cases:main"
+bankai-arima-paper-export = "bankai_arima_benchmark.paper_export:main"
 
 [dependency-groups]
 dev = [

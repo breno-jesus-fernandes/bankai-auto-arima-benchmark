@@ -9,6 +9,7 @@ from typing import Any
 from .config import DEFAULT_INSTANCE, INSTANCES, atomic_json
 
 AMI_PARAMETER = "/aws/service/ecs/optimized-ami/amazon-linux-2023/recommended/image_id"
+AMI_PARAMETER_ARM64 = "/aws/service/ecs/optimized-ami/amazon-linux-2023/arm64/recommended/image_id"
 
 
 def _ref(name: str) -> dict[str, str]:
@@ -98,33 +99,39 @@ def infrastructure(
         ],
     )
 
+    arch = str(spec.get("arch", "X86_64")).upper()
+    ami_param = AMI_PARAMETER_ARM64 if arch == "ARM64" else AMI_PARAMETER
+
+    launch_data: dict[str, Any] = {
+        "ImageId": _ref("EcsAmi"),
+        "InstanceType": spec["instance_type"],
+        "IamInstanceProfile": {"Arn": _attr("InstanceProfile", "Arn")},
+        "SecurityGroupIds": security_groups,
+        "MetadataOptions": {"HttpTokens": "required", "HttpPutResponseHopLimit": 2},
+        "BlockDeviceMappings": [
+            {
+                "DeviceName": "/dev/xvda",
+                "Ebs": {
+                    "VolumeSize": 100,
+                    "VolumeType": "gp3",
+                    "Encrypted": True,
+                    "DeleteOnTermination": True,
+                },
+            }
+        ],
+        "UserData": {"Fn::Base64": _sub("#!/bin/bash\necho ECS_CLUSTER=${Cluster} >> /etc/ecs/ecs.config\n")},
+    }
+    if arch != "ARM64":
+        launch_data["CpuOptions"] = {
+            "CoreCount": spec["physical_cores"],
+            "ThreadsPerCore": spec["threads_per_core"],
+        }
+
     resource("InstanceProfile", "IAM::InstanceProfile", Roles=[_ref("InstanceRole")])
     resource(
         "LaunchTemplate",
         "EC2::LaunchTemplate",
-        LaunchTemplateData={
-            "ImageId": _ref("EcsAmi"),
-            "InstanceType": spec["instance_type"],
-            "CpuOptions": {
-                "CoreCount": spec["physical_cores"],
-                "ThreadsPerCore": spec["threads_per_core"],
-            },
-            "IamInstanceProfile": {"Arn": _attr("InstanceProfile", "Arn")},
-            "SecurityGroupIds": security_groups,
-            "MetadataOptions": {"HttpTokens": "required", "HttpPutResponseHopLimit": 2},
-            "BlockDeviceMappings": [
-                {
-                    "DeviceName": "/dev/xvda",
-                    "Ebs": {
-                        "VolumeSize": 100,
-                        "VolumeType": "gp3",
-                        "Encrypted": True,
-                        "DeleteOnTermination": True,
-                    },
-                }
-            ],
-            "UserData": {"Fn::Base64": _sub("#!/bin/bash\necho ECS_CLUSTER=${Cluster} >> /etc/ecs/ecs.config\n")},
-        },
+        LaunchTemplateData=launch_data,
     )
     resource(
         "Fleet",
@@ -165,7 +172,7 @@ def infrastructure(
         "Parameters": {
             "EcsAmi": {
                 "Type": "AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>",
-                "Default": AMI_PARAMETER,
+                "Default": ami_param,
             }
         },
         "Resources": resources,
@@ -204,7 +211,7 @@ def task_definition(
         "executionRoleArn": outputs["ExecutionRole"],
         "taskRoleArn": outputs["TaskRole"],
         "runtimePlatform": {
-            "cpuArchitecture": "X86_64",
+            "cpuArchitecture": str(spec.get("arch", "X86_64")).upper(),
             "operatingSystemFamily": "LINUX",
         },
         "containerDefinitions": [

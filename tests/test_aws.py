@@ -26,6 +26,31 @@ def test_infrastructure_has_zero_capacity_and_smt_disabled() -> None:
     assert lt["CpuOptions"] == {"CoreCount": 32, "ThreadsPerCore": 1}
 
 
+def test_infrastructure_graviton_arm64_uses_arm_ami_and_omits_cpu_options() -> None:
+    tpl = infrastructure(
+        experiment="bankai-arima-arm",
+        bucket="my-bench-bucket",
+        subnets=["subnet-123"],
+        security_groups=["sg-123"],
+        instance="c7g.8xlarge",
+    )
+    assert "arm64" in tpl["Parameters"]["EcsAmi"]["Default"]
+    lt = tpl["Resources"]["LaunchTemplate"]["Properties"]["LaunchTemplateData"]
+    assert lt["InstanceType"] == "c7g.8xlarge"
+    assert "CpuOptions" not in lt
+    outputs = {"ExecutionRole": "arn:exec", "TaskRole": "arn:task", "Logs": "/bankai-arima/x"}
+    digest = "123456789012.dkr.ecr.us-east-1.amazonaws.com/bench@sha256:" + "b" * 64
+    td = task_definition(
+        experiment="bankai-arima-arm",
+        image=digest,
+        region="us-east-1",
+        outputs=outputs,
+        command=["--datasets", "m3_monthly"],
+        instance="c7g.8xlarge",
+    )
+    assert td["runtimePlatform"]["cpuArchitecture"] == "ARM64"
+
+
 def test_task_definition_requires_pinned_digest() -> None:
     outputs = {"ExecutionRole": "arn:exec", "TaskRole": "arn:task", "Logs": "/bankai-arima/x"}
     with pytest.raises(ValueError):

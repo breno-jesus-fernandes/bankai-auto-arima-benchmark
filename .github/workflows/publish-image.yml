@@ -1,6 +1,15 @@
 name: publish benchmark image
 on:
   workflow_dispatch:
+    inputs:
+      platform:
+        description: "Target platform (linux/amd64 or linux/arm64)"
+        required: false
+        default: "linux/amd64"
+        type: choice
+        options:
+          - linux/amd64
+          - linux/arm64
 
 permissions:
   contents: read
@@ -9,12 +18,13 @@ permissions:
 jobs:
   publish:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    runs-on: ${{ inputs.platform == 'linux/arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
     env:
       AWS_REGION: us-east-1
       ECR_REPOSITORY: bankai-image-publisher-images
       AWS_PUBLISH_ROLE: arn:aws:iam::642504869083:role/bankai-arima-image-publisher
+      TARGET_PLATFORM: ${{ inputs.platform || 'linux/amd64' }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -25,10 +35,10 @@ jobs:
           sudo apt-get update && sudo apt-get install -y libgomp1
           uv sync --locked
           uv run pytest -q
-      - name: Build and smoke-test linux/amd64 image
+      - name: Build and smoke-test target image
         run: |
-          docker build --platform linux/amd64 --build-arg VCS_REF="$GITHUB_SHA" -t bankai-arima-benchmark:publish .
-          docker run --rm --platform linux/amd64 bankai-arima-benchmark:publish \
+          docker build --platform "$TARGET_PLATFORM" --build-arg VCS_REF="$GITHUB_SHA" -t bankai-arima-benchmark:publish .
+          docker run --rm --platform "$TARGET_PLATFORM" bankai-arima-benchmark:publish \
             --datasets m3_monthly --max-series 5 --threads 2 --repeats 1 \
             --no-strict-topology --profile-stages --output-dir /tmp/publish-smoke
       - uses: aws-actions/configure-aws-credentials@v4
@@ -43,10 +53,11 @@ jobs:
           ECR_REGISTRY: ${{ steps.login.outputs.registry }}
         run: |
           set -euo pipefail
-          image_tag="arima-${GITHUB_SHA::8}-${GITHUB_RUN_ID}"
+          arch_suffix=$(echo "$TARGET_PLATFORM" | tr '/' '-')
+          image_tag="arima-${arch_suffix}-${GITHUB_SHA::8}-${GITHUB_RUN_ID}"
           image_uri="${ECR_REGISTRY}/${ECR_REPOSITORY}:${image_tag}"
           docker tag bankai-arima-benchmark:publish "$image_uri"
           docker push "$image_uri"
           digest=$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids "imageTag=$image_tag" --query 'imageDetails[0].imageDigest' --output text)
-          echo "Published: ${ECR_REGISTRY}/${ECR_REPOSITORY}@${digest}"
-          echo "Published: \`${ECR_REGISTRY}/${ECR_REPOSITORY}@${digest}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Published (${TARGET_PLATFORM}): ${ECR_REGISTRY}/${ECR_REPOSITORY}@${digest}"
+          echo "Published (${TARGET_PLATFORM}): \`${ECR_REGISTRY}/${ECR_REPOSITORY}@${digest}\`" >> "$GITHUB_STEP_SUMMARY"

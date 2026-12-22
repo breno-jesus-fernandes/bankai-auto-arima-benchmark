@@ -1,0 +1,222 @@
+{
+  "by_category": [
+    {
+      "category": "constant",
+      "exception": 0,
+      "explosion": 0,
+      "method": "bankai_exact",
+      "n_cases": 4,
+      "nan_or_inf": 0,
+      "ok": 4,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "constant",
+      "exception": 0,
+      "explosion": 0,
+      "method": "r_exact",
+      "n_cases": 4,
+      "nan_or_inf": 0,
+      "ok": 4,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "constant",
+      "exception": 0,
+      "explosion": 0,
+      "method": "sf_exact",
+      "n_cases": 4,
+      "nan_or_inf": 0,
+      "ok": 4,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "extreme_outliers",
+      "exception": 0,
+      "explosion": 0,
+      "method": "bankai_exact",
+      "n_cases": 4,
+      "nan_or_inf": 0,
+      "ok": 4,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "extreme_outliers",
+      "exception": 0,
+      "explosion": 0,
+      "method": "r_exact",
+      "n_cases": 4,
+      "nan_or_inf": 0,
+      "ok": 4,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "extreme_outliers",
+      "exception": 0,
+      "explosion": 0,
+      "method": "sf_exact",
+      "n_cases": 4,
+      "nan_or_inf": 0,
+      "ok": 4,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "intermittent_zeros",
+      "exception": 0,
+      "explosion": 0,
+      "method": "bankai_exact",
+      "n_cases": 4,
+      "nan_or_inf": 0,
+      "ok": 4,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "intermittent_zeros",
+      "exception": 0,
+      "explosion": 0,
+      "method": "r_exact",
+      "n_cases": 4,
+      "nan_or_inf": 0,
+      "ok": 4,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "intermittent_zeros",
+      "exception": 0,
+      "explosion": 0,
+      "method": "sf_exact",
+      "n_cases": 4,
+      "nan_or_inf": 0,
+      "ok": 4,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "missing_nans",
+      "exception": 0,
+      "explosion": 0,
+      "method": "bankai_exact",
+      "n_cases": 5,
+      "nan_or_inf": 0,
+      "ok": 5,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "missing_nans",
+      "exception": 0,
+      "explosion": 0,
+      "method": "r_exact",
+      "n_cases": 5,
+      "nan_or_inf": 0,
+      "ok": 5,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "missing_nans",
+      "exception": 0,
+      "explosion": 0,
+      "method": "sf_exact",
+      "n_cases": 5,
+      "nan_or_inf": 0,
+      "ok": 5,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "short_n_1_to_10",
+      "exception": 0,
+      "explosion": 0,
+      "method": "bankai_exact",
+      "n_cases": 15,
+      "nan_or_inf": 0,
+      "ok": 15,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "short_n_1_to_10",
+      "exception": 0,
+      "explosion": 0,
+      "method": "r_exact",
+      "n_cases": 15,
+      "nan_or_inf": 0,
+      "ok": 15,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "short_n_1_to_10",
+      "exception": 0,
+      "explosion": 0,
+      "method": "sf_exact",
+      "n_cases": 15,
+      "nan_or_inf": 0,
+      "ok": 15,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "step_change",
+      "exception": 0,
+      "explosion": 0,
+      "method": "bankai_exact",
+      "n_cases": 4,
+      "nan_or_inf": 0,
+      "ok": 4,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "step_change",
+      "exception": 0,
+      "explosion": 0,
+      "method": "r_exact",
+      "n_cases": 4,
+      "nan_or_inf": 0,
+      "ok": 4,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "step_change",
+      "exception": 0,
+      "explosion": 0,
+      "method": "sf_exact",
+      "n_cases": 4,
+      "nan_or_inf": 0,
+      "ok": 4,
+      "ok_rate": 1.0
+    }
+  ],
+  "methods": [
+    "bankai_exact",
+    "sf_exact",
+    "r_exact"
+  ],
+  "n_cases": 36,
+  "overall": [
+    {
+      "category": "OVERALL",
+      "exception": 0,
+      "explosion": 0,
+      "method": "bankai_exact",
+      "n_cases": 36,
+      "nan_or_inf": 0,
+      "ok": 36,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "OVERALL",
+      "exception": 0,
+      "explosion": 0,
+      "method": "r_exact",
+      "n_cases": 36,
+      "nan_or_inf": 0,
+      "ok": 36,
+      "ok_rate": 1.0
+    },
+    {
+      "category": "OVERALL",
+      "exception": 0,
+      "explosion": 0,
+      "method": "sf_exact",
+      "n_cases": 36,
+      "nan_or_inf": 0,
+      "ok": 36,
+      "ok_rate": 1.0
+    }
+  ]
+}

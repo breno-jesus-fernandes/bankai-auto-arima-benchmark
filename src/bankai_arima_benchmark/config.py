@@ -13,11 +13,12 @@ SCHEMA_VERSION = 2
 # Legacy default pair; the full list of engine profiles lives in engines.ENGINE_PROFILES.
 METHODS = ("bankai", "statsforecast")
 
-# AMD EPYC hosts without SMT (1 thread per physical core).
+# AMD EPYC (x86_64, SMT off) and AWS Graviton3 (ARM64, 1 vCPU = 1 physical core).
 # ECS memory leaves headroom for Amazon Linux 2023 + ECS agent.
 INSTANCES: dict[str, dict[str, Any]] = {
     "c7a.4xlarge": {
         "instance_type": "c7a.4xlarge",
+        "arch": "X86_64",
         "physical_cores": 16,
         "threads_per_core": 1,
         "cpu": 16384,
@@ -27,6 +28,7 @@ INSTANCES: dict[str, dict[str, Any]] = {
     },
     "c7a.8xlarge": {
         "instance_type": "c7a.8xlarge",
+        "arch": "X86_64",
         "physical_cores": 32,
         "threads_per_core": 1,
         "cpu": 32768,
@@ -36,12 +38,33 @@ INSTANCES: dict[str, dict[str, Any]] = {
     },
     "c7a.16xlarge": {
         "instance_type": "c7a.16xlarge",
+        "arch": "X86_64",
         "physical_cores": 64,
         "threads_per_core": 1,
         "cpu": 65536,
         "memory": 122880,
         "memory_gib": 128,
         "hour_usd": 3.2858,
+    },
+    "c7g.4xlarge": {
+        "instance_type": "c7g.4xlarge",
+        "arch": "ARM64",
+        "physical_cores": 16,
+        "threads_per_core": 1,
+        "cpu": 16384,
+        "memory": 28672,
+        "memory_gib": 32,
+        "hour_usd": 0.5800,
+    },
+    "c7g.8xlarge": {
+        "instance_type": "c7g.8xlarge",
+        "arch": "ARM64",
+        "physical_cores": 32,
+        "threads_per_core": 1,
+        "cpu": 32768,
+        "memory": 59392,
+        "memory_gib": 64,
+        "hour_usd": 1.1600,
     },
 }
 

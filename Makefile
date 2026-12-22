@@ -2,7 +2,7 @@ CONTAINER_ENGINE ?= docker
 # linux/amd64 or linux/arm64 (the image carries Python engines + R forecast on both).
 PLATFORM ?= linux/amd64
 
-.PHONY: install test smoke report docker-build docker-smoke
+.PHONY: install test smoke report replicate-paper edge-cases docker-build docker-smoke
 
 install:
 	uv sync --locked
@@ -21,6 +21,12 @@ smoke:
 
 report:
 	uv run bankai-arima-report results/smoke --output reports/smoke
+
+edge-cases:
+	uv run bankai-arima-edge-cases --methods bankai_exact sf_exact r_exact --output-dir verification/campaign-v100/edge_cases
+
+replicate-paper:
+	uv run bankai-arima-paper-export --verification-dir verification --output-dir paper_artifacts --expected-version 1.0.0
 
 docker-build:
 	$(CONTAINER_ENGINE) build --platform $(PLATFORM) --build-arg VCS_REF=$$(git rev-parse HEAD) -t bankai-arima-benchmark:dev .
