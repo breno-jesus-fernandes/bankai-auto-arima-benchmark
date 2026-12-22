@@ -84,13 +84,16 @@ def main() -> None:
     df["unique_id"] = df["unique_id"].astype(str)
     df = df.sort_values(["unique_id", "ds"]).reset_index(drop=True)
 
-    # Pivot bottom 30,490 series into dense matrix (30490 x T)
+    # Scatter variable-length M5 bottom series into a dense zero-padded matrix (30490 x T)
     bottom_ids = df["unique_id"].unique().tolist()
     n_bottom = len(bottom_ids)
     dates = np.sort(df["ds"].unique())
     T = len(dates)
     h, m = 28, 7
-    Y_bot = df["y"].to_numpy(dtype=np.float64).reshape(n_bottom, T)
+    row_idx = pd.Categorical(df["unique_id"], categories=bottom_ids).codes
+    col_idx = np.searchsorted(dates, df["ds"].to_numpy())
+    Y_bot = np.zeros((n_bottom, T), dtype=np.float64)
+    Y_bot[row_idx, col_idx] = df["y"].to_numpy(dtype=np.float64)
     Y_bot_tr = Y_bot[:, :-h]
     Y_bot_te = Y_bot[:, -h:]
     tr_dates = dates[:-h]
