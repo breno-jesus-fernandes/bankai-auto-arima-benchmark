@@ -1,0 +1,23 @@
+{
+  "artifacts": {
+    "figures/fig_scaling_amd32.pdf": "923a0cd194c420d9109b097b6d23e5636d6275e57100d24da14ec3700d341ba3",
+    "tables/tab_accuracy_equivalence.tex": "9053a257cf057d4f60aa8b88c5cc9e491a29b199ef1d92592bdc66038eae8943",
+    "tables/tab_arm64_generalization.tex": "432e959c0d061353af5967be2b66338afe79b1ec64cc1264b3dcab1ba7578f23",
+    "tables/tab_edge_cases.tex": "94475c2faf9f7e1e6d923411e1ebbae0cb955e25432a2d343d0e62a7b43890d1",
+    "tables/tab_main_speed_memory.tex": "c0210acbf88ae208541dc37c52094189dc5bf38f278e00e5acf5b6b2c79ccd2f"
+  },
+  "generated_at_utc": "2026-12-23T00:51:54.026125+00:00",
+  "output_dir": "paper_artifacts",
+  "verification_dir": "verification",
+  "version_lock": {
+    "all_locked": true,
+    "campaign_dir": "verification/campaign-v100",
+    "expected_version": "1.0.0",
+    "mismatches": [],
+    "n_trials": 534,
+    "pre_preregistration_files": [],
+    "versions_found": [
+      "1.0.0"
+    ]
+  }
+}

@@ -80,7 +80,10 @@ def verify_campaign_version_lock(
     pre_prereg: list[str] = []
     min_dt = datetime.fromisoformat(min_timestamp_utc)
     for t in trials:
-        ver = t.get("software", {}).get("bankai_auto_arima")
+        ver = (
+            t.get("provenance", {}).get("packages", {}).get("bankai-auto-arima")
+            or t.get("software", {}).get("bankai_auto_arima")
+        )
         if ver is not None:
             versions.add(str(ver))
             if str(ver) != expected_version:
@@ -114,9 +117,17 @@ def _trials_to_frame(trials: list[dict[str, Any]], *, instance: str = "c7a.8xlar
         meta = t.get("dataset_meta", {})
         sec = float(exe.get("forecast_seconds", float("nan")))
         n_ser = int(meta.get("n_series", 0))
-        pss = exe.get("peak_tree_pss_mib")
+        pss = exe.get("pss_peak_mib")
+        if pss is None:
+            pss = exe.get("memory", {}).get("pss_peak_mib")
+        if pss is None:
+            pss = exe.get("peak_tree_pss_mib")
         rss = exe.get("peak_tree_rss_mib")
         cg = exe.get("cgroup_memory_peak_mib")
+        if cg is None:
+            cg = exe.get("memory", {}).get("cgroup_memory_peak_mib")
+        msis80 = acc.get("msis_80") if acc.get("msis_80") is not None else acc.get("mean_msis_80")
+        msis95 = acc.get("msis_95") if acc.get("msis_95") is not None else acc.get("mean_msis_95")
         rows.append(
             {
                 "dataset": t["dataset"],
@@ -132,8 +143,8 @@ def _trials_to_frame(trials: list[dict[str, Any]], *, instance: str = "c7a.8xlar
                 "usd_per_1k": usd_per_1k_series(sec, n_ser, instance) if instance in INSTANCES else float("nan"),
                 "mase": float(acc.get("mean_mase", float("nan"))) if acc.get("mean_mase") is not None else float("nan"),
                 "smape": float(acc.get("global_smape", float("nan"))) if acc.get("global_smape") is not None else float("nan"),
-                "msis_80": float(acc.get("mean_msis_80", float("nan"))) if acc.get("mean_msis_80") is not None else float("nan"),
-                "msis_95": float(acc.get("mean_msis_95", float("nan"))) if acc.get("mean_msis_95") is not None else float("nan"),
+                "msis_80": float(msis80) if msis80 is not None else float("nan"),
+                "msis_95": float(msis95) if msis95 is not None else float("nan"),
                 "cov_80": float(acc.get("coverage_80", float("nan"))) if acc.get("coverage_80") is not None else float("nan"),
                 "cov_95": float(acc.get("coverage_95", float("nan"))) if acc.get("coverage_95") is not None else float("nan"),
             }

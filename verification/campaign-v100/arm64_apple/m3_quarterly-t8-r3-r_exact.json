@@ -1,0 +1,190 @@
+{
+  "accuracy": {
+    "coverage_80": 0.6643518518518519,
+    "coverage_95": 0.8258928571428571,
+    "coverage_error_80": -0.13564814814814818,
+    "coverage_error_95": -0.12410714285714286,
+    "equivalence_metrics": [
+      "mase",
+      "smape"
+    ],
+    "global_bias_pct": 0.025383538526121945,
+    "global_mae": 530.6169839000861,
+    "global_rmse": 1039.2127888496682,
+    "global_smape": 9.961616238166053,
+    "global_vn1_score": 9.190150199395148,
+    "global_wape": 9.164766660869027,
+    "mean_mase": 1.1850505224913144,
+    "median_mase": 0.8299076146490321,
+    "msis_80": 6.420173507378063,
+    "msis_95": 12.436471137035095,
+    "n_extreme_series": 0,
+    "n_inf_series": 0,
+    "n_nan_series": 0,
+    "n_series": 756,
+    "naive2_mase": 1.2522301110194642,
+    "naive2_smape": 10.029262048897419,
+    "native_metrics": [
+      "smape",
+      "owa"
+    ],
+    "native_value": {
+      "owa": 0.9698035988113362,
+      "smape": 9.961616238166053
+    },
+    "owa": 0.9698035988113362,
+    "primary_metric": "mase",
+    "scaled_width_80": 2.7023731438453744,
+    "scaled_width_95": 4.132923073192469,
+    "series_mase": {
+      "max": 10.553850420820368,
+      "mean": 1.1850505224913144,
+      "p50": 0.8299076146490321,
+      "p90": 2.435766283905349,
+      "p95": 3.144832652954278,
+      "p99": 5.321815342500651
+    },
+    "series_smape": {
+      "max": 94.96341833115969,
+      "mean": 9.961616238166053,
+      "p50": 5.490325218826358,
+      "p90": 25.23750126575724,
+      "p95": 36.29478842578626,
+      "p99": 58.6127573399307
+    },
+    "smape_defined": true
+  },
+  "dataset": "m3_quarterly",
+  "dataset_meta": {
+    "max_series_applied": null,
+    "n_series": 756,
+    "n_test_rows": 6048,
+    "n_train_rows": 30956,
+    "seed": null,
+    "test_hash": "dc5231d6694233e3beae9070a4deb2a7551bbda6a1328292046d258b9931045d",
+    "train_hash": "9ce6c77859cd3f3ca19c2b15f999bce6d9fe2a7617ac6e69e2f9f9205f1e9167"
+  },
+  "engine": {
+    "approximation": false,
+    "engine": "r",
+    "levels": [
+      80.0,
+      95.0
+    ],
+    "meta": {
+      "approximation": "exact",
+      "backend": "parallel::mclapply",
+      "fit_forecast_seconds": 17.890538,
+      "forecast_version": "9.1.0",
+      "inner_parallel": false,
+      "load_seconds": 0.691531,
+      "mc_cores": 8,
+      "n_cols": 5,
+      "n_failed": 0,
+      "n_series": 756,
+      "nmodels": 94,
+      "omp_num_threads": "1",
+      "openblas_num_threads": "1",
+      "parallel_backend": "parallel::mclapply",
+      "r_version": "4.6.1",
+      "read_seconds": 0.000707,
+      "stepwise": true,
+      "warmup_seconds": 0.187998,
+      "write_seconds": 0.012465
+    },
+    "mode": "exact",
+    "name": "r_exact",
+    "nmodels": 94,
+    "stepwise": true
+  },
+  "error": null,
+  "execution": {
+    "baseline_rss_bytes": 101531648,
+    "baseline_tree_rss_bytes": 101531648,
+    "cgroup_memory_peak_mib": null,
+    "delta_peak_tree_rss_bytes": 2050637824,
+    "delta_peak_tree_rss_mib": 1955.640625,
+    "end_rss_bytes": 61390848,
+    "fit_predict_seconds": 17.890538,
+    "forecast_seconds": 17.911767917002585,
+    "memory": {
+      "cgroup_available": false,
+      "cgroup_baseline_current_mib": null,
+      "cgroup_delta_peak_mib": null,
+      "cgroup_memory_peak_bytes": null,
+      "cgroup_memory_peak_mib": null,
+      "cgroup_peak_reset": false,
+      "cgroup_scope": null,
+      "cgroup_version": null,
+      "pss_available": false,
+      "pss_interval_seconds": 0.05,
+      "pss_peak_bytes": null,
+      "pss_peak_mib": null,
+      "pss_samples": 0
+    },
+    "peak_tree_rss_bytes": 2152169472,
+    "peak_tree_rss_mib": 2052.46875,
+    "pss_peak_mib": null,
+    "sub_stage_diagnostic": null,
+    "throughput_series_per_sec": 42.20688898511094,
+    "timed_region_wall_seconds": 18.98633845799486,
+    "timing": {
+      "end_to_end_seconds": 17.911767917002585,
+      "engine_seconds": 17.890538,
+      "post_seconds": 0.017221457987241447,
+      "prep_seconds": 0.004008459015347064,
+      "r_package_load_seconds": 0.691531,
+      "r_process_startup_seconds": 0.19011108400841792,
+      "r_process_wall_seconds": 18.973350084008416,
+      "r_warmup_seconds": 0.187998
+    },
+    "vmhwm_bytes": null,
+    "vmhwm_reset": false,
+    "warmup_declared": true,
+    "warmup_seconds": 0.187998
+  },
+  "method": "r_exact",
+  "profile": {
+    "freq": "QS",
+    "group": "Quarterly",
+    "horizon": 8,
+    "max_series": null,
+    "min_train_len": 12,
+    "name": "m3_quarterly",
+    "season_length": 4,
+    "source": "m3"
+  },
+  "protocol": "arima-foresight-v2",
+  "provenance": {
+    "cpu_model": "Apple M1",
+    "logical_cpus": 8,
+    "packages": {
+      "bankai-auto-arima": "1.0.0",
+      "datasetsforecast": "1.1.0",
+      "numpy": "2.4.6",
+      "pandas": "2.3.3",
+      "statsforecast": "2.1.1"
+    },
+    "physical_cpus": 8,
+    "pid": 84426,
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.11.11",
+    "r_engine": {
+      "forecast_version": "9.1.0",
+      "r_version": "4.6.1"
+    },
+    "source_hash": "3e748f06dd4e969144507dfd8237ad51f6b72b8be55cca816f199958a80d57c4",
+    "topology": {
+      "allowed_cpus": null,
+      "effective_affinity": null,
+      "selected_cpus": null,
+      "status": "unavailable_non_linux"
+    }
+  },
+  "repeat": 3,
+  "schema_version": 2,
+  "series_metrics_file": "verification/campaign-v100/arm64_apple/m3_quarterly-t8-r3-r_exact.series.csv",
+  "status": "success",
+  "threads": 8,
+  "timestamp_utc": "2026-12-22T20:32:56.923943+00:00"
+}

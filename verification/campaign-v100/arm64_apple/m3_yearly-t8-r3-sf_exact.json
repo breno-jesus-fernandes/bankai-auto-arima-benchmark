@@ -1,0 +1,166 @@
+{
+  "accuracy": {
+    "coverage_80": 0.6467700258397933,
+    "coverage_95": 0.7940568475452198,
+    "coverage_error_80": -0.15322997416020678,
+    "coverage_error_95": -0.1559431524547802,
+    "equivalence_metrics": [
+      "mase",
+      "smape"
+    ],
+    "global_bias_pct": 3.434368945292785,
+    "global_mae": 1129.3099090026355,
+    "global_rmse": 3201.6219975613503,
+    "global_smape": 16.707313598855976,
+    "global_vn1_score": 21.76733221890565,
+    "global_wape": 18.332963273612865,
+    "mean_mase": 2.8811184963817844,
+    "median_mase": 1.8359009964484736,
+    "msis_80": 17.36843663742455,
+    "msis_95": 40.202932259448524,
+    "n_extreme_series": 0,
+    "n_inf_series": 0,
+    "n_nan_series": 0,
+    "n_series": 645,
+    "naive2_mase": 3.1717102327872024,
+    "naive2_smape": 17.879890471035445,
+    "native_metrics": [
+      "smape",
+      "owa"
+    ],
+    "native_value": {
+      "owa": 0.9213996741267594,
+      "smape": 16.707313598855976
+    },
+    "owa": 0.9213996741267594,
+    "primary_metric": "mase",
+    "scaled_width_80": 5.556042319548628,
+    "scaled_width_95": 8.49723345955892,
+    "series_mase": {
+      "max": 35.29571147650335,
+      "mean": 2.8811184963817844,
+      "p50": 1.8359009964484736,
+      "p90": 5.790163778017599,
+      "p95": 8.419532431990591,
+      "p99": 21.05883624904976
+    },
+    "series_smape": {
+      "max": 131.8704544885177,
+      "mean": 16.707313598855976,
+      "p50": 11.771443446322168,
+      "p90": 35.53662233515852,
+      "p95": 52.61066584011131,
+      "p99": 84.31379447337113
+    },
+    "smape_defined": true
+  },
+  "dataset": "m3_yearly",
+  "dataset_meta": {
+    "max_series_applied": null,
+    "n_series": 645,
+    "n_test_rows": 3870,
+    "n_train_rows": 14449,
+    "seed": null,
+    "test_hash": "794fc16931120eed2013cb06c162fb8757bc4d0b65751f86dbaebaa746aa30f1",
+    "train_hash": "3112dabce2d2d52a5e04d28d4cfd61a467c4464814a3c2da263f8ae15c2391ca"
+  },
+  "engine": {
+    "approximation": false,
+    "engine": "statsforecast",
+    "levels": [
+      80.0,
+      95.0
+    ],
+    "meta": {
+      "backend": "numba + multiprocessing",
+      "n_jobs": 8
+    },
+    "mode": "exact",
+    "name": "sf_exact",
+    "nmodels": 94,
+    "stepwise": true
+  },
+  "error": null,
+  "execution": {
+    "baseline_rss_bytes": 219938816,
+    "baseline_tree_rss_bytes": 240746496,
+    "cgroup_memory_peak_mib": null,
+    "delta_peak_tree_rss_bytes": 1507852288,
+    "delta_peak_tree_rss_mib": 1438.0,
+    "end_rss_bytes": 108347392,
+    "fit_predict_seconds": 12.32784670800902,
+    "forecast_seconds": 12.333583625993924,
+    "memory": {
+      "cgroup_available": false,
+      "cgroup_baseline_current_mib": null,
+      "cgroup_delta_peak_mib": null,
+      "cgroup_memory_peak_bytes": null,
+      "cgroup_memory_peak_mib": null,
+      "cgroup_peak_reset": false,
+      "cgroup_scope": null,
+      "cgroup_version": null,
+      "pss_available": false,
+      "pss_interval_seconds": 0.05,
+      "pss_peak_bytes": null,
+      "pss_peak_mib": null,
+      "pss_samples": 0
+    },
+    "peak_tree_rss_bytes": 1748598784,
+    "peak_tree_rss_mib": 1667.59375,
+    "pss_peak_mib": null,
+    "sub_stage_diagnostic": null,
+    "throughput_series_per_sec": 52.296235997509726,
+    "timed_region_wall_seconds": 12.333755041006953,
+    "timing": {
+      "end_to_end_seconds": 12.333583625993924,
+      "engine_seconds": 12.32784670800902,
+      "post_seconds": 0.003960333997383714,
+      "prep_seconds": 0.0017765839875210077
+    },
+    "vmhwm_bytes": null,
+    "vmhwm_reset": false,
+    "warmup_declared": true,
+    "warmup_seconds": 1.3029449169989675
+  },
+  "method": "sf_exact",
+  "profile": {
+    "freq": "YS",
+    "group": "Yearly",
+    "horizon": 6,
+    "max_series": null,
+    "min_train_len": 12,
+    "name": "m3_yearly",
+    "season_length": 1,
+    "source": "m3"
+  },
+  "protocol": "arima-foresight-v2",
+  "provenance": {
+    "cpu_model": "Apple M1",
+    "logical_cpus": 8,
+    "packages": {
+      "bankai-auto-arima": "1.0.0",
+      "datasetsforecast": "1.1.0",
+      "numpy": "2.4.6",
+      "pandas": "2.3.3",
+      "statsforecast": "2.1.1"
+    },
+    "physical_cpus": 8,
+    "pid": 84149,
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.11.11",
+    "r_engine": null,
+    "source_hash": "3e748f06dd4e969144507dfd8237ad51f6b72b8be55cca816f199958a80d57c4",
+    "topology": {
+      "allowed_cpus": null,
+      "effective_affinity": null,
+      "selected_cpus": null,
+      "status": "unavailable_non_linux"
+    }
+  },
+  "repeat": 3,
+  "schema_version": 2,
+  "series_metrics_file": "verification/campaign-v100/arm64_apple/m3_yearly-t8-r3-sf_exact.series.csv",
+  "status": "success",
+  "threads": 8,
+  "timestamp_utc": "2026-12-22T20:30:13.838410+00:00"
+}
